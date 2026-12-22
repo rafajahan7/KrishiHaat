@@ -1,0 +1,249 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
+import {
+  Sprout,
+  Package,
+  Scale,
+  Wallet,
+  Plus,
+  ArrowRight,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
+
+interface DashboardStats {
+  totalBatches: number;
+  openBatches: number;
+  totalKgSold: number;
+  totalRevenue: number;
+}
+
+export default function OperatorDashboardPage() {
+  const { data: session, isPending } = authClient.useSession();
+
+  const [stats, setStats] = useState<DashboardStats>({
+    totalBatches: 0,
+    openBatches: 0,
+    totalKgSold: 0,
+    totalRevenue: 0,
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isPending) return;
+
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const { data, error: tokenError } = await authClient.token();
+
+        if (tokenError || !data?.token) {
+          throw new Error("Could not authenticate your request.");
+        }
+
+        const response = await fetch(
+          "http://localhost:5000/api/batches/my-stats",
+          {
+            headers: {
+              Authorization: `Bearer ${data.token}`,
+            },
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Failed to load dashboard statistics.");
+        }
+
+        setStats(result.stats || result.data || result);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [isPending]);
+
+  const statCards = [
+    {
+      title: "Total Batches",
+      value: stats.totalBatches,
+      icon: Package,
+      description: "Harvest batches you've created",
+    },
+    {
+      title: "Open Batches",
+      value: stats.openBatches,
+      icon: Sprout,
+      description: "Currently available batches",
+    },
+    {
+      title: "Total Kg Sold",
+      value: `${stats.totalKgSold} kg`,
+      icon: Scale,
+      description: "Quantity purchased by buyers",
+    },
+    {
+      title: "Total Revenue",
+      value: `৳${stats.totalRevenue.toLocaleString("en-BD")}`,
+      icon: Wallet,
+      description: "Revenue from successful payments",
+    },
+  ];
+
+  if (isPending || loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Page heading */}
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#3E7C8A]">
+          Operator Workspace
+        </p>
+
+        <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
+          Welcome, {session?.user?.name || "Operator"}!
+        </h1>
+
+        <p className="mt-2 text-sm text-[#64748B]">
+          Manage your harvest batches and keep track of your sales.
+        </p>
+      </div>
+
+      {/* Verification notice */}
+      {session?.user?.isVerified !== true && (
+        <div className="flex gap-3 rounded-2xl border border-[#F2BD55] bg-[#FFF8E8] p-5">
+          <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#B58A35]" />
+
+          <div>
+            <h2 className="font-semibold text-[#203B59]">
+              Verification Pending
+            </h2>
+
+            <p className="mt-1 text-sm leading-6 text-[#64748B]">
+              Your operator account is waiting for admin verification.
+              You can create harvest batches after your account has been verified.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Error message */}
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* Statistics */}
+      <div>
+        <h2 className="mb-4 text-xl font-bold text-[#203B59]">
+          Your Performance
+        </h2>
+
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {statCards.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-[#E5EFF2] bg-white p-5 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="rounded-xl bg-[#E5EFF2] p-3">
+                    <Icon className="h-6 w-6 text-[#3E7C8A]" />
+                  </div>
+                </div>
+
+                <p className="mt-5 text-sm font-medium text-[#64748B]">
+                  {item.title}
+                </p>
+
+                <p className="mt-1 text-2xl font-bold text-[#203B59]">
+                  {item.value}
+                </p>
+
+                <p className="mt-2 text-xs text-[#94A3B8]">
+                  {item.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Quick actions */}
+      <div>
+        <h2 className="mb-4 text-xl font-bold text-[#203B59]">
+          Quick Actions
+        </h2>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <Link
+            href="/dashboard/operator/add-batch"
+            className="group flex items-center justify-between rounded-2xl bg-[#203B59] p-6 text-white transition hover:bg-[#294D70]"
+          >
+            <div>
+              <div className="mb-3 inline-flex rounded-xl bg-white/10 p-3">
+                <Plus className="h-6 w-6" />
+              </div>
+
+              <h3 className="text-lg font-semibold">
+                Add New Harvest Batch
+              </h3>
+
+              <p className="mt-1 text-sm text-white/70">
+                List your upcoming harvest for buyers.
+              </p>
+            </div>
+
+            <ArrowRight className="h-6 w-6 transition group-hover:translate-x-1" />
+          </Link>
+
+          <Link
+            href="/dashboard/operator/my-batches"
+            className="group flex items-center justify-between rounded-2xl border border-[#E5EFF2] bg-white p-6 transition hover:border-[#3E7C8A]"
+          >
+            <div>
+              <div className="mb-3 inline-flex rounded-xl bg-[#E5EFF2] p-3">
+                <Package className="h-6 w-6 text-[#3E7C8A]" />
+              </div>
+
+              <h3 className="text-lg font-semibold text-[#203B59]">
+                Manage My Batches
+              </h3>
+
+              <p className="mt-1 text-sm text-[#64748B]">
+                View and manage your harvest listings.
+              </p>
+            </div>
+
+            <ArrowRight className="h-6 w-6 text-[#3E7C8A] transition group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

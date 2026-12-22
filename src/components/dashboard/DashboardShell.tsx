@@ -1,0 +1,281 @@
+
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import {
+  Menu,
+  X,
+  Home,
+  LayoutDashboard,
+  ShoppingBasket,
+  CreditCard,
+  Sprout,
+  PlusCircle,
+  Package,
+  Users,
+  BarChart3,
+  UserCircle,
+  ChevronLeft,
+  LogOut,
+} from "lucide-react";
+
+interface DashboardShellProps {
+  children: React.ReactNode;
+  role: "user" | "operator" | "admin";
+}
+
+const navigation = {
+  user: [
+    { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },
+    { label: "My Orders", href: "/dashboard/user/orders", icon: ShoppingBasket },
+    { label: "Payment History", href: "/dashboard/user/payments", icon: CreditCard },
+  ],
+  operator: [
+    { label: "Overview", href: "/dashboard/operator", icon: LayoutDashboard },
+    { label: "Add a Batch", href: "/dashboard/operator/batches/new", icon: PlusCircle },
+    { label: "My Batches", href: "/dashboard/operator/my-batches", icon: Package },
+  ],
+  admin: [
+    { label: "Overview", href: "/dashboard/admin", icon: BarChart3 },
+    { label: "Manage Crops", href: "/dashboard/admin/crops", icon: Sprout },
+    { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
+    { label: "All Batches", href: "/dashboard/admin/batches", icon: Package },
+    { label: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
+  ],
+};
+
+const roleLabels = {
+  user: "Buyer",
+  operator: "Operator",
+  admin: "Administrator",
+};
+
+export default function DashboardShell({
+  children,
+  role,
+}: DashboardShellProps) {
+  const pathname = usePathname();
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  const { data: session } = authClient.useSession();
+
+  const user = session?.user;
+  const menuItems = navigation[role];
+
+  async function handleLogout() {
+    await authClient.signOut();
+    window.location.href = "/login";
+  }
+
+  function isActiveRoute(href: string) {
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  const activeLinkClass =
+    "bg-[#203B59] !text-white shadow-md shadow-[#203B59]/15 [&_svg]:!text-white [&_span]:!text-white";
+
+  const inactiveLinkClass =
+    "text-[#526477] hover:bg-[#E5EFF2] hover:text-[#203B59]";
+
+  return (
+    <div className="min-h-screen bg-[#F3F6F5] text-[#263448]">
+      {sidebarOpen && (
+        <button
+          aria-label="Close sidebar"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-[#203B59]/40 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#DCE5E8] bg-white transition-all duration-300 ${
+          sidebarOpen
+            ? "translate-x-0"
+            : "-translate-x-full lg:translate-x-0"
+        } ${collapsed ? "lg:w-20" : "lg:w-64"}`}
+      >
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-[#E5EFF2] px-5">
+          {!collapsed && (
+            <Link
+              href="/"
+              className="font-serif text-2xl font-bold tracking-tight text-[#203B59]"
+            >
+              Krishi<span className="text-[#3E7C8A]">Haat</span>
+            </Link>
+          )}
+
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-2 text-[#203B59] transition hover:bg-[#E5EFF2] lg:hidden"
+            aria-label="Close sidebar"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-2 overflow-y-auto p-3">
+          {!collapsed && (
+            <p className="px-3 pb-2 pt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#91A0AE]">
+              Dashboard Menu
+            </p>
+          )}
+
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActiveRoute(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={collapsed ? item.label : undefined}
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-all duration-200 ${
+                  active ? activeLinkClass : inactiveLinkClass
+                }`}
+              >
+                <Icon
+                  size={19}
+                  strokeWidth={2}
+                  className={`shrink-0 ${
+                    active ? "!text-white" : "text-current"
+                  }`}
+                />
+
+                {!collapsed && (
+                  <span className={active ? "!text-white" : ""}>
+                    {item.label}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+
+          <Link
+            href="/dashboard/profile"
+            onClick={() => setSidebarOpen(false)}
+            title={collapsed ? "My Profile" : undefined}
+            className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-all duration-200 ${
+              pathname === "/dashboard/profile"
+                ? activeLinkClass
+                : inactiveLinkClass
+            }`}
+          >
+            <UserCircle
+              size={19}
+              strokeWidth={2}
+              className={`shrink-0 ${
+                pathname === "/dashboard/profile"
+                  ? "!text-white"
+                  : "text-current"
+              }`}
+            />
+
+            {!collapsed && (
+              <span
+                className={
+                  pathname === "/dashboard/profile" ? "!text-white" : ""
+                }
+              >
+                My Profile
+              </span>
+            )}
+          </Link>
+        </div>
+
+        <div className="shrink-0 border-t border-[#E5EFF2] p-3">
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="hidden w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-[#718096] transition hover:bg-[#E5EFF2] hover:text-[#203B59] lg:flex"
+          >
+            <ChevronLeft
+              size={18}
+              className={`transition-transform duration-300 ${
+                collapsed ? "rotate-180" : ""
+              }`}
+            />
+
+            {!collapsed && "Collapse sidebar"}
+          </button>
+
+          <Link
+            href="/"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#526477] transition hover:bg-[#E5EFF2] hover:text-[#203B59]"
+          >
+            <Home size={19} className="shrink-0" />
+            {!collapsed && <span>Back to Home</span>}
+          </Link>
+
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#D9534F] transition hover:bg-[#FFF0EF]"
+          >
+            <LogOut size={19} className="shrink-0" />
+            {!collapsed && <span>Sign Out</span>}
+          </button>
+        </div>
+      </aside>
+
+      <div
+        className={`min-h-screen transition-all duration-300 ${
+          collapsed ? "lg:ml-20" : "lg:ml-64"
+        }`}
+      >
+        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-[#DCE5E8] bg-white/95 px-4 shadow-sm backdrop-blur-md sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="rounded-lg p-2 text-[#203B59] transition hover:bg-[#E5EFF2] lg:hidden"
+              aria-label="Open sidebar"
+            >
+              <Menu size={23} />
+            </button>
+
+            <div className="min-w-0">
+              <p className="text-xs font-medium tracking-wide text-[#91A0AE]">
+                KrishiHaat Workspace
+              </p>
+
+              <h1 className="truncate text-lg font-bold leading-6 text-[#203B59] sm:text-xl">
+                {roleLabels[role]} Dashboard
+              </h1>
+            </div>
+          </div>
+
+          <div className="ml-3 flex shrink-0 items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="max-w-48 truncate text-sm font-bold leading-5 text-[#203B59]">
+                {user?.name || "Loading..."}
+              </p>
+
+              <p className="mt-0.5 text-xs font-medium text-[#718096]">
+                {roleLabels[role]}
+              </p>
+            </div>
+
+            {user?.image ? (
+              <img
+                src={user.image}
+                alt="Profile"
+                className="h-11 w-11 rounded-full border-2 border-[#E5EFF2] bg-[#E5EFF2] object-cover"
+              />
+            ) : (
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#E5EFF2] bg-[#203B59] text-base font-bold text-[#F2BD55]">
+                {user?.name?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+            )}
+          </div>
+        </header>
+
+        <main className="min-h-[calc(100vh-5rem)] p-4 sm:p-7 lg:p-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
