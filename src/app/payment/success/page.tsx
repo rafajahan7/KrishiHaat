@@ -1,0 +1,80 @@
+
+"use client";
+
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { CheckCircle2, Loader2, ShoppingBag } from "lucide-react";
+
+function PaymentSuccessContent() {
+  const searchParams = useSearchParams();
+
+  const orderId = searchParams.get("orderId");
+  const status = searchParams.get("status");
+
+  const isReview = status === "review";
+
+  return (
+    <main className="min-h-screen bg-[#F3F6F5] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-lg rounded-3xl bg-white p-8 text-center shadow-sm sm:p-10">
+        {isReview ? (
+          <Loader2 className="mx-auto h-16 w-16 text-amber-500" />
+        ) : (
+          <CheckCircle2 className="mx-auto h-16 w-16 text-[#3E7C8A]" />
+        )}
+
+        <h1 className="mt-6 text-2xl font-bold text-[#203B59]">
+          {isReview
+            ? "Payment Under Review"
+            : "Payment Response Received"}
+        </h1>
+
+        <p className="mt-3 leading-7 text-gray-600">
+          {isReview
+            ? "Your payment requires additional verification. Please check your order status later."
+            : "Thank you! Your payment response has been received. Your order status will reflect the result of server-side payment verification."}
+        </p>
+
+        {orderId && (
+          <div className="mt-6 rounded-xl bg-[#F3F6F5] p-4">
+            <p className="text-sm text-gray-500">Order ID</p>
+            <p className="mt-1 break-all font-semibold text-[#203B59]">
+              {orderId}
+            </p>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-col gap-3">
+          <Link
+            href="/my-orders"
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 font-semibold text-white transition hover:bg-[#2d5275]"
+          >
+            <ShoppingBag size={18} />
+            View My Orders
+          </Link>
+
+          <Link
+            href="/"
+            className="rounded-xl border border-gray-200 px-6 py-3 font-semibold text-gray-700 transition hover:bg-gray-50"
+          >
+            Back to Home
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function PaymentSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+        </div>
+      }
+    >
+      <PaymentSuccessContent />
+    </Suspense>
+  );
+}

@@ -50,7 +50,7 @@ export default function OperatorDashboardPage() {
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/batches/my-stats",
+          "https://krishihaat-server-8j7w.onrender.com/api/batches/my-stats",
           {
             headers: {
               Authorization: `Bearer ${data.token}`,

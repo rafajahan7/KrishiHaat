@@ -13,7 +13,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/crops";
+const API_URL = "https://krishihaat-server-8j7w.onrender.com/api/crops";
 
 type Crop = {
   _id: string;

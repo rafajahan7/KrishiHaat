@@ -19,7 +19,7 @@ import {
   Clock,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/operators";
+const API_URL = "https://krishihaat-server-8j7w.onrender.com/api/operators";
 
 type User = {
   _id: string;

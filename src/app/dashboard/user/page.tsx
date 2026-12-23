@@ -45,7 +45,7 @@ export default function UserDashboardPage() {
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/orders/my-stats",
+          "https://krishihaat-server-8j7w.onrender.com/api/orders/my-stats",
           {
             headers: {
               Authorization: `Bearer ${token}`,

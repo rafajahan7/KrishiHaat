@@ -77,7 +77,7 @@ export default function UserPaymentsPage() {
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/payments/my-payments",
+          "https://krishihaat-server-8j7w.onrender.com/api/payments/my-payments",
           {
             headers: {
               Authorization: `Bearer ${token}`,

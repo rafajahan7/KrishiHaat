@@ -65,7 +65,7 @@ function OrderContent() {
     async function loadBatch() {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/batches/${batchId}`
+          `https://krishihaat-server-8j7w.onrender.com/api/batches/${batchId}`
         );
 
         const result = await response.json();
@@ -103,10 +103,42 @@ function OrderContent() {
     : 0;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
+  e.preventDefault();
+  setError("");
 
-    if (!isLoggedIn) {
+  if (!isLoggedIn) {
+    router.push(
+      `/login?callbackURL=${encodeURIComponent(
+        `/batches/${batchId}/order`
+      )}`
+    );
+    return;
+  }
+
+  if (!isBuyer) {
+    setError("Only buyers can place orders.");
+    return;
+  }
+
+  if (!batch) return;
+
+  if (!Number.isInteger(quantityKg) || quantityKg < batch.minOrderKg) {
+    setError(`Minimum order is ${batch.minOrderKg} kg.`);
+    return;
+  }
+
+  if (quantityKg > batch.availableKg) {
+    setError(`Only ${batch.availableKg} kg is available.`);
+    return;
+  }
+
+  setSubmitting(true);
+
+  try {
+    const tokenResult = await authClient.token();
+    const token = tokenResult.data?.token;
+
+    if (!token) {
       router.push(
         `/login?callbackURL=${encodeURIComponent(
           `/batches/${batchId}/order`
@@ -115,39 +147,10 @@ function OrderContent() {
       return;
     }
 
-    if (!isBuyer) {
-      setError("Only buyers can place orders.");
-      return;
-    }
-
-    if (!batch) return;
-
-    if (!Number.isInteger(quantityKg) || quantityKg < batch.minOrderKg) {
-      setError(`Minimum order is ${batch.minOrderKg} kg.`);
-      return;
-    }
-
-    if (quantityKg > batch.availableKg) {
-      setError(`Only ${batch.availableKg} kg is available.`);
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      const tokenResult = await authClient.token();
-      const token = tokenResult.data?.token;
-
-      if (!token) {
-        router.push(
-          `/login?callbackURL=${encodeURIComponent(
-            `/batches/${batchId}/order`
-          )}`
-        );
-        return;
-      }
-
-      const response = await fetch("http://localhost:5000/api/orders", {
+    // Step 1: Create the pending order.
+    const orderResponse = await fetch(
+      "https://krishihaat-server-8j7w.onrender.com/api/orders",
+      {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -160,24 +163,70 @@ function OrderContent() {
           deliveryAddress,
           deliveryDistrict,
         }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to create order.");
       }
+    );
 
-      alert("Pre-order created successfully!");
-      router.push("/my-orders");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
+    const orderResult = await orderResponse.json();
+
+    if (!orderResponse.ok || !orderResult.success) {
+      throw new Error(
+        orderResult.message || "Failed to create order."
       );
-    } finally {
-      setSubmitting(false);
     }
+
+    // Support the possible order response structures.
+    const createdOrder =
+      orderResult.order ??
+      orderResult.data?.order ??
+      orderResult.data ??
+      orderResult;
+
+    const orderId =
+      createdOrder?._id ??
+      createdOrder?.orderId ??
+      orderResult.orderId;
+
+    if (!orderId) {
+      throw new Error(
+        "Order was created, but its ID was not returned by the server."
+      );
+    }
+
+    // Step 2: Initialize SSLCommerz payment.
+    const paymentResponse = await fetch(
+      `https://krishihaat-server-8j7w.onrender.com/api/payments/initiate/${orderId}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const paymentResult = await paymentResponse.json();
+
+    if (!paymentResponse.ok || !paymentResult.success) {
+      throw new Error(
+        paymentResult.message || "Could not initialize payment."
+      );
+    }
+
+    if (!paymentResult.gatewayUrl) {
+      throw new Error("Payment gateway URL was not returned.");
+    }
+
+    // Step 3: Redirect to SSLCommerz hosted checkout.
+    window.location.assign(paymentResult.gatewayUrl);
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Something went wrong."
+    );
+
+    setSubmitting(false);
   }
+}
 
   if (sessionLoading || !isLoggedIn || loading) {
     return (

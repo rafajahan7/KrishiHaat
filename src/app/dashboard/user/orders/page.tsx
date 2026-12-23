@@ -98,7 +98,7 @@ export default function UserOrdersPage() {
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/orders/my-orders",
+          "https://krishihaat-server-8j7w.onrender.com/api/orders/my-orders",
           {
             headers: {
               Authorization: `Bearer ${token}`,

@@ -25,7 +25,7 @@ export default function TestApiPage() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/role-test/${role}`,
+        `https://krishihaat-server-8j7w.onrender.com/api/role-test/${role}`,
         {
           headers: {
             Authorization: `Bearer ${data.token}`,

@@ -36,7 +36,7 @@ export default function TestOperatorsPage() {
       const token = await getToken();
 
       const response = await fetch(
-        "http://localhost:5000/api/operators/pending",
+        "https://krishihaat-server-8j7w.onrender.com/api/operators/pending",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -69,7 +69,7 @@ export default function TestOperatorsPage() {
       const token = await getToken();
 
       const response = await fetch(
-        `http://localhost:5000/api/operators/verify/${id}`,
+        `https://krishihaat-server-8j7w.onrender.com/api/operators/verify/${id}`,
         {
           method: "PATCH",
           headers: {

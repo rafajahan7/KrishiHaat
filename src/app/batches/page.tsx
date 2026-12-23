@@ -16,7 +16,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 const ITEMS_PER_PAGE = 6;
 
 type Batch = {

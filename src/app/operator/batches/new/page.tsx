@@ -12,7 +12,7 @@ import {
   PackagePlus,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 
 type Crop = {
   _id: string;
