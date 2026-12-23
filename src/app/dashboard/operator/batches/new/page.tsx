@@ -66,9 +66,25 @@ export default function NewBatchPage() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [today, setToday] = useState("");
+
+  // Calculate today's date after the component mounts.
+  // This avoids Next.js prerendering errors.
+  useEffect(() => {
+    const currentDate = new Date();
+
+    const todayString = [
+      currentDate.getFullYear(),
+      String(currentDate.getMonth() + 1).padStart(2, "0"),
+      String(currentDate.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    setToday(todayString);
+  }, []);
 
   const isVerified = session?.user?.isVerified === true;
 
+  // Authentication and role protection
   useEffect(() => {
     if (isPending) return;
 
@@ -82,6 +98,7 @@ export default function NewBatchPage() {
     }
   }, [session, isPending, router]);
 
+  // Fetch active crops
   useEffect(() => {
     if (isPending || !session || session.user.role !== "operator") {
       return;
@@ -93,7 +110,6 @@ export default function NewBatchPage() {
         setError("");
 
         const response = await fetch(`${API_URL}/crops`);
-
         const result = await response.json();
 
         if (!response.ok || !result.success) {
@@ -136,7 +152,10 @@ export default function NewBatchPage() {
         Number(form.deliveryCharge || 0)
       : 0;
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  // Create harvest batch
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     setError("");
@@ -191,11 +210,13 @@ export default function NewBatchPage() {
       return;
     }
 
-    const today = new Date();
+    // Validate harvest date using the browser's local date.
+    const currentDate = new Date();
+
     const todayString = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, "0"),
-      String(today.getDate()).padStart(2, "0"),
+      currentDate.getFullYear(),
+      String(currentDate.getMonth() + 1).padStart(2, "0"),
+      String(currentDate.getDate()).padStart(2, "0"),
     ].join("-");
 
     if (!form.harvestDate || form.harvestDate < todayString) {
@@ -533,7 +554,7 @@ export default function NewBatchPage() {
               <input
                 id="harvestDate"
                 type="date"
-                min={new Date().toLocaleDateString("en-CA")}
+                min={today}
                 value={form.harvestDate}
                 onChange={(event) =>
                   updateField("harvestDate", event.target.value)
