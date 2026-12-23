@@ -16,7 +16,10 @@ export const auth = betterAuth({
 
   database: mongodbAdapter(db, { client }),
 
-  trustedOrigins: ["http://localhost:3000"],
+trustedOrigins: [
+  "http://localhost:3000",
+  "https://krishi-haat-green.vercel.app",
+],
 
   emailAndPassword: {
     enabled: true,
