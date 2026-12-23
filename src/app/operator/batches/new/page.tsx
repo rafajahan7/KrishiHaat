@@ -43,6 +43,7 @@ export default function CreateBatchPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [today, setToday] = useState("");
 
   async function getToken() {
     const { data, error } = await authClient.token();
@@ -53,6 +54,18 @@ export default function CreateBatchPage() {
 
     return data.token;
   }
+
+  useEffect(() => {
+    const currentDate = new Date();
+
+    const formattedDate = [
+      currentDate.getFullYear(),
+      String(currentDate.getMonth() + 1).padStart(2, "0"),
+      String(currentDate.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    setToday(formattedDate);
+  }, []);
 
   useEffect(() => {
     async function loadCrops() {
@@ -131,8 +144,6 @@ export default function CreateBatchPage() {
       setSaving(false);
     }
   }
-
-  const today = new Date().toLocaleDateString("en-CA");
 
   return (
     <main className="min-h-screen bg-[#F3F6F5] px-4 py-10 sm:px-6 lg:px-10">
