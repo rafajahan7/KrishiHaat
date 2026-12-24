@@ -19,6 +19,7 @@ import {
   Truck,
   CheckCircle2,
   XCircle,
+  Trash2,
 } from "lucide-react";
 
 const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
@@ -58,6 +59,8 @@ export default function MyBatchesPage() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [updatingBatchId, setUpdatingBatchId] = useState("");
+  const [deletingBatchId, setDeletingBatchId] = useState("");
+  const [batchToDelete, setBatchToDelete] = useState<Batch | null>(null);
 
   const fetchBatches = useCallback(async () => {
     try {
@@ -161,6 +164,53 @@ export default function MyBatchesPage() {
     }
   };
 
+  const handleDeleteBatch = async () => {
+    if (!batchToDelete) return;
+
+    const batchId = batchToDelete._id;
+
+    try {
+      setDeletingBatchId(batchId);
+      setError("");
+
+      const { data, error: tokenError } = await authClient.token();
+
+      if (tokenError || !data?.token) {
+        throw new Error("Authentication failed. Please log in again.");
+      }
+
+      const response = await fetch(`${API_URL}/batches/${batchId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+        },
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Failed to delete this batch."
+        );
+      }
+
+      setBatches((current) =>
+        current.filter((batch) => batch._id !== batchId)
+      );
+
+      setBatchToDelete(null);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to delete this batch."
+      );
+      setBatchToDelete(null);
+    } finally {
+      setDeletingBatchId("");
+    }
+  };
+
   const filteredBatches =
     filter === "all"
       ? batches
@@ -210,7 +260,7 @@ export default function MyBatchesPage() {
         </div>
 
         <Link
-          href="/dashboard/operator/batches/new"
+          href="/dashboard/operator/add-batch"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F2BD55] px-5 py-3 text-sm font-bold text-[#203B59] transition hover:bg-[#E8AD3D]"
         >
           <Plus className="h-5 w-5" />
@@ -325,7 +375,7 @@ export default function MyBatchesPage() {
 
           {batches.length === 0 && (
             <Link
-              href="/dashboard/operator/batches/new"
+              href="/dashboard/operator/add-batch"
               className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#F2BD55] px-5 py-3 text-sm font-bold text-[#203B59] transition hover:bg-[#E8AD3D]"
             >
               <Plus className="h-5 w-5" />
@@ -347,6 +397,7 @@ export default function MyBatchesPage() {
                 : 0;
 
             const isUpdating = updatingBatchId === batch._id;
+            const isDeleting = deletingBatchId === batch._id;
 
             return (
               <article
@@ -471,7 +522,10 @@ export default function MyBatchesPage() {
                           onClick={() =>
                             handleStatusChange(batch._id, "dispatched")
                           }
-                          disabled={isUpdating || batch.availableKg === batch.totalKg}
+                          disabled={
+                            isUpdating ||
+                            batch.availableKg === batch.totalKg
+                          }
                           className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {isUpdating ? (
@@ -513,29 +567,103 @@ export default function MyBatchesPage() {
                     )}
                   </div>
 
-                  {/* Details link */}
                   {/* View Orders */}
-<Link
-  href={`/dashboard/operator/batches/${batch._id}/orders`}
-  className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#294E70]"
->
-  <Package className="h-4 w-4" />
-  View Orders
-  <ArrowRight className="h-4 w-4" />
-</Link>
+                  <Link
+                    href={`/dashboard/operator/batches/${batch._id}/orders`}
+                    className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#294E70]"
+                  >
+                    <Package className="h-4 w-4" />
+                    View Orders
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
 
-{/* View Batch Details */}
-<Link
-  href={`/batches/${batch._id}`}
-  className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:border-[#3E7C8A] hover:bg-[#E5EFF2]"
->
-  View Batch Details
-  <ArrowRight className="h-4 w-4" />
-</Link>
+                  {/* View Batch Details */}
+                  <Link
+                    href={`/batches/${batch._id}`}
+                    className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:border-[#3E7C8A] hover:bg-[#E5EFF2]"
+                  >
+                    View Batch Details
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+
+                  {/* Delete Batch */}
+                  <button
+                    onClick={() => setBatchToDelete(batch)}
+                    disabled={isDeleting || isUpdating}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete Batch
+                  </button>
                 </div>
               </article>
             );
           })}
+        </div>
+      )}
+
+      {/* Delete confirmation dialog */}
+      {batchToDelete && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-batch-title"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
+              <Trash2 className="h-7 w-7 text-red-600" />
+            </div>
+
+            <h2
+              id="delete-batch-title"
+              className="mt-4 text-center text-xl font-bold text-[#203B59]"
+            >
+              Delete Harvest Batch?
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-6 text-[#64748B]">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-[#203B59]">
+                {batchToDelete.title}
+              </span>
+              ? This action cannot be undone.
+            </p>
+
+            <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+              A batch with confirmed, dispatched, or delivered orders, or
+              pending refunds, should not be deleted. You will see an error
+              if the batch still has protected order records.
+            </p>
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                onClick={() => setBatchToDelete(null)}
+                disabled={deletingBatchId === batchToDelete._id}
+                className="flex-1 rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm font-semibold text-[#64748B] transition hover:bg-[#F3F6F5] disabled:opacity-50"
+              >
+                Keep Batch
+              </button>
+
+              <button
+                onClick={handleDeleteBatch}
+                disabled={deletingBatchId === batchToDelete._id}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deletingBatchId === batchToDelete._id ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-4 w-4" />
+                    Confirm Delete
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
