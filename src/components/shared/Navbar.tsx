@@ -3,7 +3,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Sprout, ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Menu, X, Sprout, ArrowRight, LogOut, LayoutDashboard } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -12,13 +14,36 @@ const navLinks = [
   { label: "About Us", href: "/#about" },
 ];
 
+const dashboardRoutes = {
+  user: "/dashboard/user",
+  operator: "/dashboard/operator",
+  admin: "/dashboard/admin",
+};
+
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
+
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+
+  const role = user?.role as keyof typeof dashboardRoutes | undefined;
+  const dashboardHref = role ? dashboardRoutes[role] : "/dashboard";
+
+  async function handleLogout() {
+    try {
+      await authClient.signOut();
+      setMenuOpen(false);
+      router.push("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#DFE7E9] bg-[#F3F6F5]/95 backdrop-blur-md">
       <nav className="container flex h-[76px] items-center justify-between">
-
         {/* Brand */}
         <Link
           href="/"
@@ -35,7 +60,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop navigation */}
+        {/* Desktop Navigation */}
         <div className="hidden items-center gap-9 md:flex">
           {navLinks.map((link) => (
             <Link
@@ -48,25 +73,46 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Desktop actions */}
+        {/* Desktop Actions */}
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="px-3 py-2 text-sm font-semibold text-[#203B59] transition-colors hover:text-[#3E7C8A]"
-          >
-            Sign In
-          </Link>
+          {isPending ? (
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-[#E5EFF2]" />
+          ) : user ? (
+            <>
+              <Link
+                href={dashboardHref}
+                className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-[#203B59] transition-colors hover:text-[#3E7C8A]"
+              >
+                <LayoutDashboard size={17} />
+                Dashboard
+              </Link>
 
-          <Link
-            href="/register"
-            className="btn-primary"
-          >
-            Join KrishiHaat
-            <ArrowRight size={16} />
-          </Link>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 rounded-lg border border-[#DFE7E9] px-4 py-2 text-sm font-semibold text-[#D9534F] transition-colors hover:border-[#D9534F] hover:bg-[#FFF0EF]"
+              >
+                <LogOut size={16} />
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="px-3 py-2 text-sm font-semibold text-[#203B59] transition-colors hover:text-[#3E7C8A]"
+              >
+                Sign In
+              </Link>
+
+              <Link href="/register" className="btn-primary">
+                Join KrishiHaat
+                <ArrowRight size={16} />
+              </Link>
+            </>
+          )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile Menu Button */}
         <button
           type="button"
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
@@ -78,7 +124,7 @@ export default function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile navigation */}
+      {/* Mobile Navigation */}
       {menuOpen && (
         <div className="border-t border-[#DFE7E9] bg-[#F3F6F5] px-6 py-5 md:hidden">
           <div className="container flex flex-col gap-5">
@@ -94,22 +140,47 @@ export default function Navbar() {
             ))}
 
             <div className="flex flex-col gap-3 border-t border-[#DFE7E9] pt-4">
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="text-sm font-semibold text-[#203B59]"
-              >
-                Sign In
-              </Link>
+              {isPending ? (
+                <div className="h-9 w-full animate-pulse rounded-lg bg-[#E5EFF2]" />
+              ) : user ? (
+                <>
+                  <Link
+                    href={dashboardHref}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2 text-sm font-semibold text-[#203B59]"
+                  >
+                    <LayoutDashboard size={17} />
+                    Dashboard
+                  </Link>
 
-              <Link
-                href="/register"
-                onClick={() => setMenuOpen(false)}
-                className="btn-primary w-full"
-              >
-                Join KrishiHaat
-                <ArrowRight size={16} />
-              </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 text-left text-sm font-semibold text-[#D9534F]"
+                  >
+                    <LogOut size={16} />
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="text-sm font-semibold text-[#203B59]"
+                  >
+                    Sign In
+                  </Link>
+
+                  <Link
+                    href="/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="btn-primary w-full"
+                  >
+                    Join KrishiHaat
+                    <ArrowRight size={16} />
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

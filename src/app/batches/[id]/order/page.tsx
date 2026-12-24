@@ -4,6 +4,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import PublicLayout from "@/components/shared/PublicLayout";
 import {
   ArrowLeft,
   Loader2,
@@ -103,42 +104,10 @@ function OrderContent() {
     : 0;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-  e.preventDefault();
-  setError("");
+    e.preventDefault();
+    setError("");
 
-  if (!isLoggedIn) {
-    router.push(
-      `/login?callbackURL=${encodeURIComponent(
-        `/batches/${batchId}/order`
-      )}`
-    );
-    return;
-  }
-
-  if (!isBuyer) {
-    setError("Only buyers can place orders.");
-    return;
-  }
-
-  if (!batch) return;
-
-  if (!Number.isInteger(quantityKg) || quantityKg < batch.minOrderKg) {
-    setError(`Minimum order is ${batch.minOrderKg} kg.`);
-    return;
-  }
-
-  if (quantityKg > batch.availableKg) {
-    setError(`Only ${batch.availableKg} kg is available.`);
-    return;
-  }
-
-  setSubmitting(true);
-
-  try {
-    const tokenResult = await authClient.token();
-    const token = tokenResult.data?.token;
-
-    if (!token) {
+    if (!isLoggedIn) {
       router.push(
         `/login?callbackURL=${encodeURIComponent(
           `/batches/${batchId}/order`
@@ -147,86 +116,118 @@ function OrderContent() {
       return;
     }
 
-    // Step 1: Create the pending order.
-    const orderResponse = await fetch(
-      "https://krishihaat-server-8j7w.onrender.com/api/orders",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          batchId,
-          quantityKg,
-          buyerPhone,
-          deliveryAddress,
-          deliveryDistrict,
-        }),
+    if (!isBuyer) {
+      setError("Only buyers can place orders.");
+      return;
+    }
+
+    if (!batch) return;
+
+    if (!Number.isInteger(quantityKg) || quantityKg < batch.minOrderKg) {
+      setError(`Minimum order is ${batch.minOrderKg} kg.`);
+      return;
+    }
+
+    if (quantityKg > batch.availableKg) {
+      setError(`Only ${batch.availableKg} kg is available.`);
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const tokenResult = await authClient.token();
+      const token = tokenResult.data?.token;
+
+      if (!token) {
+        router.push(
+          `/login?callbackURL=${encodeURIComponent(
+            `/batches/${batchId}/order`
+          )}`
+        );
+        return;
       }
-    );
 
-    const orderResult = await orderResponse.json();
-
-    if (!orderResponse.ok || !orderResult.success) {
-      throw new Error(
-        orderResult.message || "Failed to create order."
+      // Step 1: Create the pending order.
+      const orderResponse = await fetch(
+        "https://krishihaat-server-8j7w.onrender.com/api/orders",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            batchId,
+            quantityKg,
+            buyerPhone,
+            deliveryAddress,
+            deliveryDistrict,
+          }),
+        }
       );
-    }
 
-    // Support the possible order response structures.
-    const createdOrder =
-      orderResult.order ??
-      orderResult.data?.order ??
-      orderResult.data ??
-      orderResult;
+      const orderResult = await orderResponse.json();
 
-    const orderId =
-      createdOrder?._id ??
-      createdOrder?.orderId ??
-      orderResult.orderId;
-
-    if (!orderId) {
-      throw new Error(
-        "Order was created, but its ID was not returned by the server."
-      );
-    }
-
-    // Step 2: Initialize SSLCommerz payment.
-    const paymentResponse = await fetch(
-      `https://krishihaat-server-8j7w.onrender.com/api/payments/initiate/${orderId}`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      if (!orderResponse.ok || !orderResult.success) {
+        throw new Error(
+          orderResult.message || "Failed to create order."
+        );
       }
-    );
 
-    const paymentResult = await paymentResponse.json();
+      // Support the possible order response structures.
+      const createdOrder =
+        orderResult.order ??
+        orderResult.data?.order ??
+        orderResult.data ??
+        orderResult;
 
-    if (!paymentResponse.ok || !paymentResult.success) {
-      throw new Error(
-        paymentResult.message || "Could not initialize payment."
+      const orderId =
+        createdOrder?._id ??
+        createdOrder?.orderId ??
+        orderResult.orderId;
+
+      if (!orderId) {
+        throw new Error(
+          "Order was created, but its ID was not returned by the server."
+        );
+      }
+
+      // Step 2: Initialize SSLCommerz payment.
+      const paymentResponse = await fetch(
+        `https://krishihaat-server-8j7w.onrender.com/api/payments/initiate/${orderId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
+
+      const paymentResult = await paymentResponse.json();
+
+      if (!paymentResponse.ok || !paymentResult.success) {
+        throw new Error(
+          paymentResult.message || "Could not initialize payment."
+        );
+      }
+
+      if (!paymentResult.gatewayUrl) {
+        throw new Error("Payment gateway URL was not returned.");
+      }
+
+      // Step 3: Redirect to SSLCommerz hosted checkout.
+      window.location.assign(paymentResult.gatewayUrl);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong."
+      );
+
+      setSubmitting(false);
     }
-
-    if (!paymentResult.gatewayUrl) {
-      throw new Error("Payment gateway URL was not returned.");
-    }
-
-    // Step 3: Redirect to SSLCommerz hosted checkout.
-    window.location.assign(paymentResult.gatewayUrl);
-  } catch (err) {
-    setError(
-      err instanceof Error
-        ? err.message
-        : "Something went wrong."
-    );
-
-    setSubmitting(false);
   }
-}
 
   if (sessionLoading || !isLoggedIn || loading) {
     return (
@@ -480,14 +481,16 @@ function OrderContent() {
 
 export default function OrderPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[60vh] items-center justify-center">
-          Loading order page...
-        </div>
-      }
-    >
-      <OrderContent />
-    </Suspense>
+    <PublicLayout>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[60vh] items-center justify-center bg-[#F3F6F5]">
+            Loading order page...
+          </div>
+        }
+      >
+        <OrderContent />
+      </Suspense>
+    </PublicLayout>
   );
 }

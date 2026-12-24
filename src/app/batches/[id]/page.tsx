@@ -1,9 +1,11 @@
+
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import PublicLayout from "@/components/shared/PublicLayout";
 import {
   ArrowLeft,
   Sprout,
@@ -448,14 +450,16 @@ function BatchDetailsContent() {
 
 export default function BatchDetailsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[60vh] items-center justify-center bg-[#F3F6F5]">
-          <Loader2 size={32} className="animate-spin text-[#3E7C8A]" />
-        </div>
-      }
-    >
-      <BatchDetailsContent />
-    </Suspense>
+    <PublicLayout>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[60vh] items-center justify-center bg-[#F3F6F5]">
+            <Loader2 size={32} className="animate-spin text-[#3E7C8A]" />
+          </div>
+        }
+      >
+        <BatchDetailsContent />
+      </Suspense>
+    </PublicLayout>
   );
 }

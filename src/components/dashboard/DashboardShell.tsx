@@ -5,6 +5,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import Footer from "@/components/shared/Footer";
+
 import {
   Menu,
   X,
@@ -92,6 +94,7 @@ export default function DashboardShell({
         />
       )}
 
+      {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#DCE5E8] bg-white transition-all duration-300 ${
           sidebarOpen
@@ -188,6 +191,7 @@ export default function DashboardShell({
           </Link>
         </div>
 
+        {/* Sidebar Bottom Actions */}
         <div className="shrink-0 border-t border-[#E5EFF2] p-3">
           <button
             onClick={() => setCollapsed(!collapsed)}
@@ -221,12 +225,14 @@ export default function DashboardShell({
         </div>
       </aside>
 
+      {/* Dashboard Content */}
       <div
-        className={`min-h-screen transition-all duration-300 ${
+        className={`flex min-h-screen flex-col transition-all duration-300 ${
           collapsed ? "lg:ml-20" : "lg:ml-64"
         }`}
       >
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-[#DCE5E8] bg-white/95 px-4 shadow-sm backdrop-blur-md sm:px-7">
+        {/* Topbar */}
+        <header className="sticky top-0 z-30 flex h-20 shrink-0 items-center justify-between border-b border-[#DCE5E8] bg-white/95 px-4 shadow-sm backdrop-blur-md sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -272,9 +278,13 @@ export default function DashboardShell({
           </div>
         </header>
 
-        <main className="min-h-[calc(100vh-5rem)] p-4 sm:p-7 lg:p-8">
+        {/* Main Page Content */}
+        <main className="w-full flex-1 p-4 sm:p-7 lg:p-8">
           {children}
         </main>
+
+        {/* Shared Footer */}
+        <Footer />
       </div>
     </div>
   );
