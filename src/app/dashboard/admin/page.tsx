@@ -13,11 +13,20 @@ import {
   CheckCircle2,
   RefreshCw,
   AlertCircle,
+  TrendingUp,
+  BarChart3,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 
 const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
+
+interface MonthlyRevenue {
+  year: number;
+  month: number;
+  revenue: number;
+  payments: number;
+}
 
 interface AdminStats {
   totalUsers: number;
@@ -35,6 +44,7 @@ interface AdminStats {
   pendingOrders: number;
   totalRevenue: number;
   successfulPayments: number;
+  monthlyRevenue: MonthlyRevenue[];
 }
 
 const initialStats: AdminStats = {
@@ -53,6 +63,7 @@ const initialStats: AdminStats = {
   pendingOrders: 0,
   totalRevenue: 0,
   successfulPayments: 0,
+  monthlyRevenue: [],
 };
 
 export default function AdminDashboardPage() {
@@ -78,14 +89,12 @@ export default function AdminDashboardPage() {
         setLoading(true);
         setError("");
 
-        // Retrieve the JWT from Better Auth.
         const tokenResponse = await authClient.token();
 
         if (tokenResponse.error || !tokenResponse.data?.token) {
           throw new Error("Unable to retrieve your authentication token.");
         }
 
-        // Request protected admin statistics.
         const response = await fetch(`${API_URL}/admin/stats`, {
           headers: {
             Authorization: `Bearer ${tokenResponse.data.token}`,
@@ -102,7 +111,13 @@ export default function AdminDashboardPage() {
         }
 
         if (!cancelled) {
-          setStats(result.stats);
+          setStats({
+            ...initialStats,
+            ...result.stats,
+            monthlyRevenue: Array.isArray(result.stats?.monthlyRevenue)
+              ? result.stats.monthlyRevenue
+              : [],
+          });
         }
       } catch (err) {
         if (!cancelled) {
@@ -127,7 +142,13 @@ export default function AdminDashboardPage() {
   }, [isPending, session?.user?.id]);
 
   const formatCurrency = (amount: number) =>
-    `৳${amount.toLocaleString("en-BD")}`;
+    `৳${Number(amount || 0).toLocaleString("en-BD")}`;
+
+  const formatMonth = (year: number, month: number) =>
+    new Date(year, month - 1).toLocaleDateString("en-BD", {
+      month: "short",
+      year: "numeric",
+    });
 
   const statCards = [
     {
@@ -156,6 +177,15 @@ export default function AdminDashboardPage() {
     },
   ];
 
+  const chartData = [...stats.monthlyRevenue].sort(
+    (a, b) => a.year - b.year || a.month - b.month
+  );
+
+  const maximumRevenue = Math.max(
+    ...chartData.map((item) => Number(item.revenue) || 0),
+    0
+  );
+
   if (isPending || loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -174,10 +204,12 @@ export default function AdminDashboardPage() {
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
         <div className="flex items-center gap-3">
           <AlertCircle className="h-6 w-6 text-red-500" />
+
           <div>
             <h2 className="font-semibold text-red-800">
               Unable to load dashboard
             </h2>
+
             <p className="mt-1 text-sm text-red-700">{error}</p>
           </div>
         </div>
@@ -259,7 +291,104 @@ export default function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Marketplace Overview */}
+      {/* Monthly Revenue Chart */}
+      <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="rounded-xl bg-[#E5EFF2] p-2">
+                <BarChart3 className="h-5 w-5 text-[#203B59]" />
+              </div>
+
+              <h2 className="text-lg font-bold text-[#203B59]">
+                Monthly Revenue
+              </h2>
+            </div>
+
+            <p className="mt-2 text-sm text-[#263448]/60">
+              Revenue generated from successfully validated payments.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl bg-[#E5EFF2]/70 px-4 py-2">
+            <TrendingUp className="h-4 w-4 text-[#3E7C8A]" />
+            <span className="text-sm font-semibold text-[#203B59]">
+              {chartData.length} months
+            </span>
+          </div>
+        </div>
+
+        {chartData.length === 0 ? (
+          <div className="mt-8 flex min-h-[220px] flex-col items-center justify-center rounded-xl bg-[#F3F6F5] px-4 text-center">
+            <BarChart3 className="h-10 w-10 text-[#3E7C8A]/50" />
+
+            <p className="mt-3 font-semibold text-[#203B59]">
+              No revenue data available yet
+            </p>
+
+            <p className="mt-1 text-sm text-[#263448]/60">
+              Monthly revenue will appear here after successful payments.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="mt-8 space-y-6">
+              {chartData.map((item) => {
+                const revenue = Number(item.revenue) || 0;
+
+                const barWidth =
+                  maximumRevenue > 0
+                    ? Math.max((revenue / maximumRevenue) * 100, revenue > 0 ? 2 : 0)
+                    : 0;
+
+                return (
+                  <div
+                    key={`${item.year}-${item.month}`}
+                    className="space-y-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[#203B59]">
+                        {formatMonth(item.year, item.month)}
+                      </span>
+
+                      <div className="text-right">
+                        <span className="text-sm font-bold text-[#203B59]">
+                          {formatCurrency(revenue)}
+                        </span>
+
+                        <span className="ml-2 text-xs text-[#263448]/50">
+                          ({item.payments} payments)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="h-4 overflow-hidden rounded-full bg-[#E5EFF2]">
+                      <div
+                        className="h-full rounded-full bg-[#3E7C8A] transition-all duration-700"
+                        style={{
+                          width: `${barWidth}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5EFF2] pt-5">
+              <span className="text-sm text-[#263448]/60">
+                Total successful payment revenue
+              </span>
+
+              <span className="text-lg font-bold text-[#203B59]">
+                {formatCurrency(stats.totalRevenue)}
+              </span>
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* Marketplace and Order Overview */}
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm">
           <h2 className="text-lg font-bold text-[#203B59]">
@@ -272,6 +401,7 @@ export default function AdminDashboardPage() {
                 <Sprout className="h-4 w-4" />
                 Open Batches
               </span>
+
               <span className="font-semibold text-[#203B59]">
                 {stats.openBatches}
               </span>
@@ -282,6 +412,7 @@ export default function AdminDashboardPage() {
                 <Truck className="h-4 w-4" />
                 Dispatched Batches
               </span>
+
               <span className="font-semibold text-[#203B59]">
                 {stats.dispatchedBatches}
               </span>
@@ -292,6 +423,7 @@ export default function AdminDashboardPage() {
                 <CheckCircle2 className="h-4 w-4" />
                 Delivered Batches
               </span>
+
               <span className="font-semibold text-[#203B59]">
                 {stats.deliveredBatches}
               </span>
@@ -302,6 +434,7 @@ export default function AdminDashboardPage() {
                 <AlertCircle className="h-4 w-4" />
                 Cancelled Batches
               </span>
+
               <span className="font-semibold text-[#203B59]">
                 {stats.cancelledBatches}
               </span>
@@ -317,6 +450,7 @@ export default function AdminDashboardPage() {
           <div className="mt-6 grid grid-cols-2 gap-4">
             <div className="rounded-xl bg-[#E5EFF2]/70 p-4">
               <p className="text-sm text-[#263448]/65">Total Orders</p>
+
               <p className="mt-2 text-2xl font-bold text-[#203B59]">
                 {stats.totalOrders}
               </p>
@@ -324,6 +458,7 @@ export default function AdminDashboardPage() {
 
             <div className="rounded-xl bg-[#E5EFF2]/70 p-4">
               <p className="text-sm text-[#263448]/65">Paid Orders</p>
+
               <p className="mt-2 text-2xl font-bold text-[#203B59]">
                 {stats.paidOrders}
               </p>
@@ -331,6 +466,7 @@ export default function AdminDashboardPage() {
 
             <div className="rounded-xl bg-[#E5EFF2]/70 p-4">
               <p className="text-sm text-[#263448]/65">Pending Orders</p>
+
               <p className="mt-2 text-2xl font-bold text-[#203B59]">
                 {stats.pendingOrders}
               </p>
@@ -340,6 +476,7 @@ export default function AdminDashboardPage() {
               <p className="text-sm text-[#263448]/65">
                 Successful Payments
               </p>
+
               <p className="mt-2 text-2xl font-bold text-[#203B59]">
                 {stats.successfulPayments}
               </p>
@@ -348,7 +485,7 @@ export default function AdminDashboardPage() {
         </section>
       </div>
 
-      {/* Quick Actions */}
+      {/* Quick Management */}
       <section>
         <h2 className="text-lg font-bold text-[#203B59]">
           Quick Management

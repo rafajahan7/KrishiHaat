@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Loader2, ShoppingBag } from "lucide-react";
+import PublicLayout from "@/components/shared/PublicLayout";
 
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
@@ -15,7 +16,7 @@ function PaymentSuccessContent() {
   const isReview = status === "review";
 
   return (
-    <main className="min-h-screen bg-[#F3F6F5] flex items-center justify-center px-4 py-12">
+    <main className="flex min-h-screen items-center justify-center bg-[#F3F6F5] px-4 py-12">
       <div className="w-full max-w-lg rounded-3xl bg-white p-8 text-center shadow-sm sm:p-10">
         {isReview ? (
           <Loader2 className="mx-auto h-16 w-16 text-amber-500" />
@@ -67,14 +68,16 @@ function PaymentSuccessContent() {
 
 export default function PaymentSuccessPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
-        </div>
-      }
-    >
-      <PaymentSuccessContent />
-    </Suspense>
+    <PublicLayout>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#F3F6F5]">
+            <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+          </div>
+        }
+      >
+        <PaymentSuccessContent />
+      </Suspense>
+    </PublicLayout>
   );
 }

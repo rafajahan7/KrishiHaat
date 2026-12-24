@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { XCircle, Loader2, ShoppingBag } from "lucide-react";
+import PublicLayout from "@/components/shared/PublicLayout";
 
 function PaymentFailedContent() {
   const searchParams = useSearchParams();
@@ -57,14 +58,16 @@ function PaymentFailedContent() {
 
 export default function PaymentFailedPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
-        </div>
-      }
-    >
-      <PaymentFailedContent />
-    </Suspense>
+    <PublicLayout>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#F3F6F5]">
+            <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+          </div>
+        }
+      >
+        <PaymentFailedContent />
+      </Suspense>
+    </PublicLayout>
   );
 }

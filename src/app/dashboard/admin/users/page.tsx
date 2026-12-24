@@ -17,6 +17,9 @@ import {
   Mail,
   CheckCircle2,
   Clock,
+  CalendarDays,
+  Home,
+  AlertCircle,
 } from "lucide-react";
 
 const API_URL = "https://krishihaat-server-8j7w.onrender.com/api/operators";
@@ -42,69 +45,93 @@ export default function AdminUsersPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const loadUsers = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
+  const loadUsers = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        setLoading(true);
+        setError("");
 
-      const { data, error: tokenError } = await authClient.token();
+        const { data, error: tokenError } = await authClient.token();
 
-      if (tokenError || !data?.token) {
-        throw new Error("Please log in again.");
-      }
-
-      const params = new URLSearchParams();
-
-      if (filter !== "all") {
-        params.set("role", filter);
-      }
-
-      if (search.trim()) {
-        params.set("search", search.trim());
-      }
-
-      const response = await fetch(
-        `${API_URL}/users?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${data.token}`,
-          },
-          cache: "no-store",
+        if (tokenError || !data?.token) {
+          throw new Error("Please log in again.");
         }
-      );
 
-      const result = await response.json();
+        const params = new URLSearchParams();
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to load users.");
+        if (filter !== "all") {
+          params.set("role", filter);
+        }
+
+        if (search.trim()) {
+          params.set("search", search.trim());
+        }
+
+        const response = await fetch(
+          `${API_URL}/users?${params.toString()}`,
+          {
+            headers: {
+              Authorization: `Bearer ${data.token}`,
+            },
+            cache: "no-store",
+            signal,
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to load users.");
+        }
+
+        if (!signal?.aborted) {
+          setUsers(Array.isArray(result.data) ? result.data : []);
+        }
+      } catch (err) {
+        if (signal?.aborted) return;
+
+        setError(
+          err instanceof Error ? err.message : "Something went wrong."
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
-
-      setUsers(result.data || []);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, search]);
+    },
+    [filter, search]
+  );
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const timer = setTimeout(() => {
-      loadUsers();
+      loadUsers(controller.signal);
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [loadUsers]);
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    await loadUsers();
+    setRefreshing(false);
+  }
 
   async function toggleVerification(user: User) {
     const nextStatus = !user.isVerified;
 
-    const action = nextStatus ? "verify" : "revoke verification for";
+    const action = nextStatus
+      ? "verify"
+      : "revoke verification for";
 
     if (
       !window.confirm(
@@ -147,7 +174,11 @@ export default function AdminUsersPage() {
         );
       }
 
-      setMessage(result.message);
+      setMessage(
+        result.message ||
+          `Operator ${nextStatus ? "verified" : "verification revoked"} successfully.`
+      );
+
       await loadUsers();
     } catch (err) {
       setError(
@@ -158,11 +189,39 @@ export default function AdminUsersPage() {
     }
   }
 
-  const totalBuyers = users.filter((u) => u.role === "user").length;
-  const totalOperators = users.filter((u) => u.role === "operator").length;
-  const pendingOperators = users.filter(
-    (u) => u.role === "operator" && u.isVerified !== true
+  const totalBuyers = users.filter(
+    (user) => user.role === "user"
   ).length;
+
+  const totalOperators = users.filter(
+    (user) => user.role === "operator"
+  ).length;
+
+  const pendingOperators = users.filter(
+    (user) =>
+      user.role === "operator" && user.isVerified !== true
+  ).length;
+
+  const verifiedOperators = users.filter(
+    (user) =>
+      user.role === "operator" && user.isVerified === true
+  ).length;
+
+  function formatDate(date?: string) {
+    if (!date) return "Not available";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not available";
+    }
+
+    return parsedDate.toLocaleDateString("en-BD", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
 
   return (
     <div className="space-y-8">
@@ -174,47 +233,57 @@ export default function AdminUsersPage() {
             USER MANAGEMENT
           </div>
 
-          <h1 className="font-serif text-3xl font-bold text-[#203B59] sm:text-4xl">
+          <h1 className="text-3xl font-bold text-[#203B59] sm:text-4xl">
             Manage Users
           </h1>
 
           <p className="mt-2 text-sm text-[#718096]">
-            View registered users and manage farmer operator verification.
+            View registered accounts and manage farmer operator verification.
           </p>
         </div>
 
         <button
-          onClick={loadUsers}
-          disabled={loading}
+          onClick={handleRefresh}
+          disabled={loading || refreshing}
           className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:opacity-50"
         >
-          <RefreshCw size={16} />
+          <RefreshCw
+            size={16}
+            className={refreshing ? "animate-spin" : ""}
+          />
           Refresh
         </button>
       </div>
 
       {/* Messages */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <p>{error}</p>
         </div>
       )}
 
       {message && (
-        <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          {message}
+        <div className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+          <p>{message}</p>
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">Total Users</p>
+            <p className="text-sm text-[#718096]">Matching Accounts</p>
             <Users className="text-[#3E7C8A]" size={21} />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-[#203B59]">
             {users.length}
+          </p>
+
+          <p className="mt-1 text-xs text-[#718096]">
+            Accounts matching current filters
           </p>
         </div>
 
@@ -223,6 +292,7 @@ export default function AdminUsersPage() {
             <p className="text-sm text-[#718096]">Buyers</p>
             <UserRound className="text-[#3E7C8A]" size={21} />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-[#203B59]">
             {totalBuyers}
           </p>
@@ -230,14 +300,27 @@ export default function AdminUsersPage() {
 
         <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">Operators</p>
-            <Sprout className="text-[#3E7C8A]" size={21} />
+            <p className="text-sm text-[#718096]">Verified Operators</p>
+            <ShieldCheck className="text-green-600" size={21} />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-[#203B59]">
-            {totalOperators}
+            {verifiedOperators}
           </p>
-          <p className="mt-1 text-xs text-[#A87816]">
-            {pendingOperators} pending verification
+        </div>
+
+        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-[#718096]">Pending Operators</p>
+            <Clock className="text-[#A87816]" size={21} />
+          </div>
+
+          <p className="mt-3 text-3xl font-bold text-[#203B59]">
+            {pendingOperators}
+          </p>
+
+          <p className="mt-1 text-xs text-[#718096]">
+            {totalOperators} operators in current results
           </p>
         </div>
       </div>
@@ -250,9 +333,10 @@ export default function AdminUsersPage() {
               size={18}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
             />
+
             <input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name, email, or farm name..."
               className="w-full rounded-xl border border-[#DCE5E8] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#3E7C8A]"
             />
@@ -285,15 +369,14 @@ export default function AdminUsersPage() {
 
       {/* Users List */}
       <section>
-        <div className="mb-5 flex items-center justify-between">
-          <div>
-            <h2 className="font-serif text-2xl font-bold text-[#203B59]">
-              Registered Accounts
-            </h2>
-            <p className="mt-1 text-sm text-[#718096]">
-              {users.length} account{users.length !== 1 ? "s" : ""} found
-            </p>
-          </div>
+        <div className="mb-5">
+          <h2 className="text-2xl font-bold text-[#203B59]">
+            Registered Accounts
+          </h2>
+
+          <p className="mt-1 text-sm text-[#718096]">
+            {users.length} account{users.length !== 1 ? "s" : ""} found
+          </p>
         </div>
 
         {loading ? (
@@ -309,9 +392,11 @@ export default function AdminUsersPage() {
               className="mx-auto mb-3 text-[#3E7C8A]"
               size={35}
             />
+
             <p className="font-semibold text-[#203B59]">
               No users found
             </p>
+
             <p className="mt-1 text-sm text-[#718096]">
               Try changing your search or filter.
             </p>
@@ -321,15 +406,16 @@ export default function AdminUsersPage() {
             {users.map((user) => (
               <article
                 key={user._id}
-                className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm transition hover:shadow-md"
               >
+                {/* User Identity */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     {user.image ? (
                       <img
                         src={user.image}
-                        alt={user.name}
-                        className="h-12 w-12 rounded-full object-cover"
+                        alt={`${user.name}'s profile`}
+                        className="h-12 w-12 shrink-0 rounded-full border border-[#E5EFF2] object-cover"
                       />
                     ) : (
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E5EFF2] text-[#203B59]">
@@ -339,8 +425,9 @@ export default function AdminUsersPage() {
 
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold text-[#203B59]">
-                        {user.name}
+                        {user.name || "Unnamed User"}
                       </h3>
+
                       <p className="truncate text-sm text-[#718096]">
                         {user.email}
                       </p>
@@ -360,43 +447,68 @@ export default function AdminUsersPage() {
                   </span>
                 </div>
 
+                {/* User Information */}
                 <div className="mt-5 space-y-3 border-t border-[#E5EFF2] pt-4">
                   {user.role === "operator" && user.farmName && (
                     <div className="flex items-center gap-2 text-sm text-[#263448]/70">
-                      <Sprout size={16} />
-                      {user.farmName}
+                      <Sprout
+                        size={16}
+                        className="shrink-0 text-[#3E7C8A]"
+                      />
+                      <span>{user.farmName}</span>
                     </div>
                   )}
 
                   {user.phone && (
                     <div className="flex items-center gap-2 text-sm text-[#263448]/70">
-                      <Phone size={16} />
-                      {user.phone}
+                      <Phone
+                        size={16}
+                        className="shrink-0 text-[#3E7C8A]"
+                      />
+                      <span>{user.phone}</span>
                     </div>
                   )}
 
                   {user.district && (
                     <div className="flex items-center gap-2 text-sm text-[#263448]/70">
-                      <MapPin size={16} />
-                      {user.district}
+                      <MapPin
+                        size={16}
+                        className="shrink-0 text-[#3E7C8A]"
+                      />
+                      <span>{user.district}</span>
+                    </div>
+                  )}
+
+                  {user.address && (
+                    <div className="flex items-center gap-2 text-sm text-[#263448]/70">
+                      <Home
+                        size={16}
+                        className="shrink-0 text-[#3E7C8A]"
+                      />
+                      <span className="break-words">{user.address}</span>
                     </div>
                   )}
 
                   <div className="flex items-center gap-2 text-sm text-[#263448]/70">
-                    <Mail size={16} />
-                    <span className="truncate">{user.email}</span>
+                    <Mail
+                      size={16}
+                      className="shrink-0 text-[#3E7C8A]"
+                    />
+                    <span className="break-all">{user.email}</span>
                   </div>
                 </div>
 
+                {/* Verification and Registration */}
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5EFF2] pt-4">
                   <div className="flex items-center gap-2">
                     {user.role === "operator" ? (
-                      user.isVerified ? (
+                      user.isVerified === true ? (
                         <>
                           <CheckCircle2
                             size={17}
                             className="text-green-600"
                           />
+
                           <span className="text-xs font-semibold text-green-700">
                             Verified Operator
                           </span>
@@ -407,6 +519,7 @@ export default function AdminUsersPage() {
                             size={17}
                             className="text-[#A87816]"
                           />
+
                           <span className="text-xs font-semibold text-[#A87816]">
                             Pending Verification
                           </span>
@@ -418,6 +531,7 @@ export default function AdminUsersPage() {
                           size={17}
                           className="text-purple-600"
                         />
+
                         <span className="text-xs font-semibold text-purple-700">
                           Administrator
                         </span>
@@ -433,35 +547,38 @@ export default function AdminUsersPage() {
                     <button
                       onClick={() => toggleVerification(user)}
                       disabled={updatingId === user._id}
-                      className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition disabled:opacity-50 ${
-                        user.isVerified
+                      className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        user.isVerified === true
                           ? "bg-red-50 text-red-600 hover:bg-red-100"
                           : "bg-[#203B59] text-white hover:bg-[#3E7C8A]"
                       }`}
                     >
                       {updatingId === user._id ? (
-                        <Loader2 size={15} className="animate-spin" />
-                      ) : user.isVerified ? (
+                        <Loader2
+                          size={15}
+                          className="animate-spin"
+                        />
+                      ) : user.isVerified === true ? (
                         <ShieldAlert size={15} />
                       ) : (
                         <ShieldCheck size={15} />
                       )}
 
-                      {user.isVerified ? "Revoke Verification" : "Verify Operator"}
+                      {user.isVerified === true
+                        ? "Revoke Verification"
+                        : "Verify Operator"}
                     </button>
                   )}
                 </div>
 
-                {user.createdAt && (
-                  <p className="mt-4 text-xs text-[#A0AAB5]">
-                    Joined{" "}
-                    {new Date(user.createdAt).toLocaleDateString("en-BD", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-                )}
+                {/* Joined Date */}
+                <div className="mt-4 flex items-center gap-2 text-xs text-[#A0AAB5]">
+                  <CalendarDays size={14} />
+
+                  <span>
+                    Joined {formatDate(user.createdAt)}
+                  </span>
+                </div>
               </article>
             ))}
           </div>

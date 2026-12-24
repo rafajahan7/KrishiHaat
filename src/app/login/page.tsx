@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import PublicLayout from "@/components/shared/PublicLayout";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,126 +84,128 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F3F6F5] px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#203B59] text-[#F2BD55]">
-            <Sprout size={30} />
-          </div>
-
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#3E7C8A]">
-            Welcome back
-          </p>
-
-          <h1 className="font-serif text-4xl font-bold text-[#203B59]">
-            Sign in to KrishiHaat
-          </h1>
-
-          <p className="mt-3 text-[#526477]">
-            Your next fresh harvest is just a step away.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm sm:p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
-                Email Address
-              </label>
-
-              <div className="relative">
-                <Mail
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
-                />
-
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#DCE5E8] py-3 pl-11 pr-4 outline-none transition focus:border-[#3E7C8A]"
-                />
-              </div>
+    <PublicLayout>
+      <main className="flex min-h-screen items-center justify-center bg-[#F3F6F5] px-4 py-12">
+        <div className="w-full max-w-md">
+          <div className="mb-8 text-center">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#203B59] text-[#F2BD55]">
+              <Sprout size={30} />
             </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
-                Password
-              </label>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#3E7C8A]">
+              Welcome back
+            </p>
 
-              <div className="relative">
-                <LockKeyhole
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
-                />
+            <h1 className="font-serif text-4xl font-bold text-[#203B59]">
+              Sign in to KrishiHaat
+            </h1>
 
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  placeholder="Enter your password"
-                  className="w-full rounded-xl border border-[#DCE5E8] py-3 pl-11 pr-4 outline-none transition focus:border-[#3E7C8A]"
-                />
+            <p className="mt-3 text-[#526477]">
+              Your next fresh harvest is just a step away.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm sm:p-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                  Email Address
+                </label>
+
+                <div className="relative">
+                  <Mail
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
+                  />
+
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    className="w-full rounded-xl border border-[#DCE5E8] py-3 pl-11 pr-4 outline-none transition focus:border-[#3E7C8A]"
+                  />
+                </div>
               </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                  Password
+                </label>
+
+                <div className="relative">
+                  <LockKeyhole
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
+                  />
+
+                  <input
+                    name="password"
+                    type="password"
+                    required
+                    placeholder="Enter your password"
+                    className="w-full rounded-xl border border-[#DCE5E8] py-3 pl-11 pr-4 outline-none transition focus:border-[#3E7C8A]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading || googleLoading}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F2BD55] px-5 py-3.5 font-bold text-[#203B59] transition hover:bg-[#E8AD3D] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    Sign In
+                    <ArrowRight size={18} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="my-6 flex items-center gap-4">
+              <div className="h-px flex-1 bg-[#DCE5E8]" />
+              <span className="text-xs font-medium text-[#718096]">
+                OR CONTINUE WITH
+              </span>
+              <div className="h-px flex-1 bg-[#DCE5E8]" />
             </div>
 
             <button
-              type="submit"
+              type="button"
+              onClick={handleGoogleLogin}
               disabled={loading || googleLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F2BD55] px-5 py-3.5 font-bold text-[#203B59] transition hover:bg-[#E8AD3D] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#DCE5E8] px-5 py-3 font-semibold text-[#263448] transition hover:bg-[#F3F6F5] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? (
-                <>
-                  <Loader2 size={18} className="animate-spin" />
-                  Signing in...
-                </>
+              {googleLoading ? (
+                <Loader2 size={19} className="animate-spin" />
               ) : (
-                <>
-                  Sign In
-                  <ArrowRight size={18} />
-                </>
+                <Globe size={19} />
               )}
+              Continue with Google
             </button>
-          </form>
 
-          <div className="my-6 flex items-center gap-4">
-            <div className="h-px flex-1 bg-[#DCE5E8]" />
-            <span className="text-xs font-medium text-[#718096]">
-              OR CONTINUE WITH
-            </span>
-            <div className="h-px flex-1 bg-[#DCE5E8]" />
+            <p className="mt-7 text-center text-sm text-[#718096]">
+              Don&apos;t have an account?{" "}
+              <Link
+                href="/register"
+                className="font-semibold text-[#3E7C8A] hover:underline"
+              >
+                Create an account
+              </Link>
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loading || googleLoading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#DCE5E8] px-5 py-3 font-semibold text-[#263448] transition hover:bg-[#F3F6F5] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {googleLoading ? (
-              <Loader2 size={19} className="animate-spin" />
-            ) : (
-              <Globe size={19} />
-            )}
-            Continue with Google
-          </button>
-
-          <p className="mt-7 text-center text-sm text-[#718096]">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/register"
-              className="font-semibold text-[#3E7C8A] hover:underline"
-            >
-              Create an account
-            </Link>
+          <p className="mt-6 text-center text-xs text-[#718096]">
+            Fresh from the farm, delivered with care.
           </p>
         </div>
-
-        <p className="mt-6 text-center text-xs text-[#718096]">
-          Fresh from the farm, delivered with care.
-        </p>
-      </div>
-    </main>
+      </main>
+    </PublicLayout>
   );
 }

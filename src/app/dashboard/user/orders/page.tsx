@@ -14,6 +14,10 @@ import {
   RefreshCw,
 } from "lucide-react";
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://krishihaat-server-8j7w.onrender.com/api";
+
 interface Order {
   _id: string;
   batchTitle: string;
@@ -85,6 +89,8 @@ export default function UserOrdersPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadOrders() {
       try {
         setLoading(true);
@@ -94,15 +100,16 @@ export default function UserOrdersPage() {
         const token = tokenResult.data?.token;
 
         if (!token) {
-          throw new Error("Authentication token not found.");
+          throw new Error("Authentication token not found. Please sign in again.");
         }
 
         const response = await fetch(
-          "https://krishihaat-server-8j7w.onrender.com/api/orders/my-orders",
+          `${API_URL}/orders/my-orders`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache: "no-store",
           }
         );
 
@@ -112,20 +119,32 @@ export default function UserOrdersPage() {
           throw new Error(result.message || "Failed to load your orders.");
         }
 
-        setOrders(result.orders || []);
+        if (!cancelled) {
+          setOrders(result.orders || []);
+        }
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Something went wrong."
-        );
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Something went wrong."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     if (session?.user) {
       loadOrders();
+    } else if (!isPending) {
+      setLoading(false);
     }
-  }, [session?.user]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user, isPending]);
 
   const filteredOrders =
     activeFilter === "all"

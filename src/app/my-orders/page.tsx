@@ -12,6 +12,7 @@ import {
   ShoppingBasket,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import PublicLayout from "@/components/shared/PublicLayout";
 
 interface Order {
   _id: string;
@@ -123,201 +124,205 @@ export default function MyOrdersPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center bg-[#F3F6F5]">
-        <div className="text-center">
-          <Loader2
-            className="mx-auto animate-spin text-[#3E7C8A]"
-            size={36}
-          />
-          <p className="mt-4 text-sm text-slate-500">
-            Loading your orders...
-          </p>
+      <PublicLayout>
+        <div className="flex min-h-[65vh] items-center justify-center bg-[#F3F6F5]">
+          <div className="text-center">
+            <Loader2
+              className="mx-auto animate-spin text-[#3E7C8A]"
+              size={36}
+            />
+            <p className="mt-4 text-sm text-slate-500">
+              Loading your orders...
+            </p>
+          </div>
         </div>
-      </div>
+      </PublicLayout>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#F3F6F5] px-4 py-10 text-[#263448]">
-      <div className="mx-auto max-w-6xl">
-        <Link
-          href="/batches"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#3E7C8A] hover:text-[#203B59]"
-        >
-          <ArrowLeft size={17} />
-          Browse harvests
-        </Link>
+    <PublicLayout>
+      <main className="min-h-screen bg-[#F3F6F5] px-4 py-10 text-[#263448]">
+        <div className="mx-auto max-w-6xl">
+          <Link
+            href="/batches"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#3E7C8A] hover:text-[#203B59]"
+          >
+            <ArrowLeft size={17} />
+            Browse harvests
+          </Link>
 
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
-              Your activity
-            </p>
-            <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
-              My Orders
-            </h1>
-            <p className="mt-2 text-sm text-slate-500">
-              Track your harvest pre-orders and payment status.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 rounded-xl bg-white px-5 py-3 shadow-sm">
-            <Package className="text-[#3E7C8A]" size={22} />
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs text-slate-500">Total orders</p>
-              <p className="text-xl font-bold text-[#203B59]">
-                {orders.length}
+              <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
+                Your activity
+              </p>
+              <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
+                My Orders
+              </h1>
+              <p className="mt-2 text-sm text-slate-500">
+                Track your harvest pre-orders and payment status.
               </p>
             </div>
-          </div>
-        </div>
 
-        {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
-            {error}
-          </div>
-        )}
-
-        {!error && orders.length === 0 ? (
-          <div className="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E5EFF2]">
-              <ShoppingBasket size={30} className="text-[#3E7C8A]" />
+            <div className="flex items-center gap-3 rounded-xl bg-white px-5 py-3 shadow-sm">
+              <Package className="text-[#3E7C8A]" size={22} />
+              <div>
+                <p className="text-xs text-slate-500">Total orders</p>
+                <p className="text-xl font-bold text-[#203B59]">
+                  {orders.length}
+                </p>
+              </div>
             </div>
-
-            <h2 className="mt-5 text-xl font-bold text-[#203B59]">
-              No orders yet
-            </h2>
-
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-              You haven't pre-ordered any harvests yet. Explore fresh
-              harvests directly from farmer groups.
-            </p>
-
-            <Link
-              href="/batches"
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 font-semibold text-white transition hover:bg-[#3E7C8A]"
-            >
-              <ShoppingBasket size={18} />
-              Browse harvests
-            </Link>
           </div>
-        ) : (
-          <div className="space-y-5">
-            {orders.map((order) => (
-              <article
-                key={order._id}
-                className="overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-md"
+
+          {error && (
+            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+              {error}
+            </div>
+          )}
+
+          {!error && orders.length === 0 ? (
+            <div className="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E5EFF2]">
+                <ShoppingBasket size={30} className="text-[#3E7C8A]" />
+              </div>
+
+              <h2 className="mt-5 text-xl font-bold text-[#203B59]">
+                No orders yet
+              </h2>
+
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+                You haven't pre-ordered any harvests yet. Explore fresh
+                harvests directly from farmer groups.
+              </p>
+
+              <Link
+                href="/batches"
+                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 font-semibold text-white transition hover:bg-[#3E7C8A]"
               >
-                <div className="grid md:grid-cols-[190px_1fr]">
-                  <div className="h-48 bg-[#E5EFF2] md:h-full">
-                    {order.image ? (
-                      <img
-                        src={order.image}
-                        alt={order.cropName}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full min-h-40 items-center justify-center text-slate-400">
-                        <Package size={38} />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-5 md:p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
-                          {order.cropName}
-                        </p>
-                        <h2 className="mt-1 text-xl font-bold text-[#203B59]">
-                          {order.batchTitle}
-                        </h2>
-                        <p className="mt-1 text-sm text-slate-500">
-                          Farm: {order.farmName || "Local farmer"}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${getStatusStyle(order.status)}`}
-                        >
-                          {order.status}
-                        </span>
-
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${getPaymentStyle(order.paymentStatus)}`}
-                        >
-                          {order.paymentStatus.replace("_", " ")}
-                        </span>
-                      </div>
+                <ShoppingBasket size={18} />
+                Browse harvests
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {orders.map((order) => (
+                <article
+                  key={order._id}
+                  className="overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-md"
+                >
+                  <div className="grid md:grid-cols-[190px_1fr]">
+                    <div className="h-48 bg-[#E5EFF2] md:h-full">
+                      {order.image ? (
+                        <img
+                          src={order.image}
+                          alt={order.cropName}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full min-h-40 items-center justify-center text-slate-400">
+                          <Package size={38} />
+                        </div>
+                      )}
                     </div>
 
-                    <div className="my-5 grid gap-4 border-y border-slate-100 py-4 sm:grid-cols-2 lg:grid-cols-4">
-                      <div>
-                        <p className="text-xs text-slate-500">
-                          Quantity ordered
-                        </p>
-                        <p className="mt-1 font-semibold">
-                          {order.quantityKg} kg
-                        </p>
+                    <div className="p-5 md:p-6">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
+                            {order.cropName}
+                          </p>
+                          <h2 className="mt-1 text-xl font-bold text-[#203B59]">
+                            {order.batchTitle}
+                          </h2>
+                          <p className="mt-1 text-sm text-slate-500">
+                            Farm: {order.farmName || "Local farmer"}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${getStatusStyle(order.status)}`}
+                          >
+                            {order.status}
+                          </span>
+
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${getPaymentStyle(order.paymentStatus)}`}
+                          >
+                            {order.paymentStatus.replace("_", " ")}
+                          </span>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="text-xs text-slate-500">
-                          Total amount
-                        </p>
-                        <p className="mt-1 font-bold text-[#203B59]">
-                          ৳{order.totalAmount.toLocaleString("en-BD")}
-                        </p>
+                      <div className="my-5 grid gap-4 border-y border-slate-100 py-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                          <p className="text-xs text-slate-500">
+                            Quantity ordered
+                          </p>
+                          <p className="mt-1 font-semibold">
+                            {order.quantityKg} kg
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-slate-500">
+                            Total amount
+                          </p>
+                          <p className="mt-1 font-bold text-[#203B59]">
+                            ৳{order.totalAmount.toLocaleString("en-BD")}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-slate-500">
+                            Harvest date
+                          </p>
+                          <p className="mt-1 flex items-center gap-1 font-medium">
+                            <CalendarDays size={15} />
+                            {new Date(
+                              `${order.harvestDate}T00:00:00`
+                            ).toLocaleDateString("en-BD")}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-slate-500">
+                            Delivery district
+                          </p>
+                          <p className="mt-1 flex items-center gap-1 font-medium">
+                            <MapPin size={15} />
+                            {order.deliveryDistrict}
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="text-xs text-slate-500">
-                          Harvest date
-                        </p>
-                        <p className="mt-1 flex items-center gap-1 font-medium">
-                          <CalendarDays size={15} />
-                          {new Date(
-                            `${order.harvestDate}T00:00:00`
-                          ).toLocaleDateString("en-BD")}
-                        </p>
-                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-xs text-slate-400">
+                            Transaction ID
+                          </p>
+                          <p className="mt-1 text-xs font-medium text-slate-600">
+                            {order.tranId}
+                          </p>
+                        </div>
 
-                      <div>
-                        <p className="text-xs text-slate-500">
-                          Delivery district
-                        </p>
-                        <p className="mt-1 flex items-center gap-1 font-medium">
-                          <MapPin size={15} />
-                          {order.deliveryDistrict}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
                         <p className="text-xs text-slate-400">
-                          Transaction ID
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-slate-600">
-                          {order.tranId}
+                          Ordered{" "}
+                          {new Date(order.createdAt).toLocaleDateString(
+                            "en-BD"
+                          )}
                         </p>
                       </div>
-
-                      <p className="text-xs text-slate-400">
-                        Ordered{" "}
-                        {new Date(order.createdAt).toLocaleDateString(
-                          "en-BD"
-                        )}
-                      </p>
                     </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </div>
-    </main>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+    </PublicLayout>
   );
 }

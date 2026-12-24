@@ -118,6 +118,7 @@ export default function OperatorBatchOrdersPage() {
 
       setBatch(result.batch);
       setOrders(result.orders || []);
+
       setStats(
         result.stats || {
           totalOrders: 0,
@@ -232,7 +233,7 @@ export default function OperatorBatchOrdersPage() {
 
       {batch && (
         <>
-          {/* Batch information */}
+          {/* Batch Information */}
           <div className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -263,21 +264,23 @@ export default function OperatorBatchOrdersPage() {
               <div>
                 <p className="text-xs text-[#94A3B8]">Total Quantity</p>
                 <p className="mt-1 font-bold text-[#203B59]">
-                  {batch.totalKg} kg
+                  {batch.totalKg.toLocaleString("en-BD")} kg
                 </p>
               </div>
 
               <div>
-                <p className="text-xs text-[#94A3B8]">Available Quantity</p>
+                <p className="text-xs text-[#94A3B8]">
+                  Available Quantity
+                </p>
                 <p className="mt-1 font-bold text-[#203B59]">
-                  {batch.availableKg} kg
+                  {batch.availableKg.toLocaleString("en-BD")} kg
                 </p>
               </div>
             </div>
           </div>
 
           {/* Statistics */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {[
               {
                 label: "Total Orders",
@@ -295,7 +298,12 @@ export default function OperatorBatchOrdersPage() {
                 icon: Scale,
               },
               {
-                label: "Paid Revenue",
+                label: "Kg Left",
+                value: `${batch.availableKg.toLocaleString("en-BD")} kg`,
+                icon: Package,
+              },
+              {
+                label: "Batch Revenue",
                 value: formatCurrency(stats.totalRevenue),
                 icon: Wallet,
               },
@@ -369,7 +377,7 @@ export default function OperatorBatchOrdersPage() {
                     key={order._id}
                     className="rounded-2xl border border-[#E5EFF2] bg-white p-5 shadow-sm sm:p-6"
                   >
-                    {/* Order header */}
+                    {/* Order Header */}
                     <div className="flex flex-col gap-4 border-b border-[#E5EFF2] pb-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
@@ -408,7 +416,7 @@ export default function OperatorBatchOrdersPage() {
                       </div>
                     </div>
 
-                    {/* Buyer information */}
+                    {/* Buyer and Delivery Information */}
                     <div className="mt-5 grid gap-6 md:grid-cols-2">
                       <div>
                         <h3 className="mb-3 text-sm font-bold text-[#203B59]">
@@ -456,7 +464,7 @@ export default function OperatorBatchOrdersPage() {
                       </div>
                     </div>
 
-                    {/* Order amount */}
+                    {/* Order Amount */}
                     <div className="mt-5 grid gap-4 rounded-xl bg-[#F3F6F5] p-4 sm:grid-cols-3">
                       <div>
                         <p className="text-xs text-[#94A3B8]">

@@ -15,7 +15,6 @@ import {
   Receipt,
   Sprout,
   UserRound,
-  CalendarDays,
   AlertCircle,
 } from "lucide-react";
 
@@ -34,9 +33,13 @@ type Transaction = {
   currency?: string;
   status: PaymentStatus;
   cardType?: string;
+  method?: string;
+  buyerName?: string;
   buyerEmail?: string;
+  operatorName?: string;
   operatorEmail?: string;
   cropName?: string;
+  batchTitle?: string;
   createdAt?: string;
 };
 
@@ -63,108 +66,142 @@ const emptyTotals: TransactionTotals = {
   totalRevenue: 0,
 };
 
+const statusStyles: Record<PaymentStatus, string> = {
+  VALID: "bg-green-100 text-green-700",
+  FAILED: "bg-red-100 text-red-700",
+  CANCELLED: "bg-orange-100 text-orange-700",
+};
+
+const statusIcons: Record<PaymentStatus, typeof CheckCircle2> = {
+  VALID: CheckCircle2,
+  FAILED: XCircle,
+  CANCELLED: Clock,
+};
+
+const formatMoney = (amount?: number) =>
+  `৳${Number(amount || 0).toLocaleString("en-BD", {
+    maximumFractionDigits: 2,
+  })}`;
+
+const formatDate = (date?: string) => {
+  if (!date) return "Date unavailable";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date unavailable";
+  }
+
+  return parsedDate.toLocaleString("en-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+};
+
 export default function AdminTransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [totals, setTotals] = useState<TransactionTotals>(emptyTotals);
+  const [totals, setTotals] =
+    useState<TransactionTotals>(emptyTotals);
+
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
 
-  const loadTransactions = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
+  const loadTransactions = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        setLoading(true);
+        setError("");
 
-      const { data, error: tokenError } = await authClient.token();
+        const { data, error: tokenError } = await authClient.token();
 
-      if (tokenError || !data?.token) {
-        throw new Error("Please log in again.");
-      }
+        if (signal.aborted) return;
 
-      const params = new URLSearchParams();
-
-      if (filter !== "all") {
-        params.set("status", filter);
-      }
-
-      if (search.trim()) {
-        params.set("search", search.trim());
-      }
-
-      const response = await fetch(
-        `${API_URL}/admin/transactions?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${data.token}`,
-          },
-          cache: "no-store",
+        if (tokenError || !data?.token) {
+          throw new Error("Please log in again.");
         }
-      );
 
-      const result = await response.json();
+        const params = new URLSearchParams();
 
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Failed to load transactions."
+        if (filter !== "all") {
+          params.set("status", filter);
+        }
+
+        if (search.trim()) {
+          params.set("search", search.trim());
+        }
+
+        const response = await fetch(
+          `${API_URL}/admin/transactions?${params.toString()}`,
+          {
+            headers: {
+              Authorization: `Bearer ${data.token}`,
+            },
+            cache: "no-store",
+            signal,
+          }
         );
-      }
 
-      setTransactions(result.data || []);
-      setTotals({
-        ...emptyTotals,
-        ...(result.totals || {}),
-      });
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, search]);
+        const result = await response.json();
+
+        if (signal.aborted) return;
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Failed to load transactions."
+          );
+        }
+
+        setTransactions(
+          Array.isArray(result.data) ? result.data : []
+        );
+
+        setTotals({
+          ...emptyTotals,
+          ...(result.totals || {}),
+        });
+      } catch (err) {
+        if (
+          err instanceof Error &&
+          err.name === "AbortError"
+        ) {
+          return;
+        }
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
+        );
+      } finally {
+        if (!signal.aborted) {
+          setLoading(false);
+        }
+      }
+    },
+    [filter, search]
+  );
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const timer = setTimeout(() => {
-      loadTransactions();
+      loadTransactions(controller.signal);
     }, 300);
 
-    return () => clearTimeout(timer);
-  }, [loadTransactions]);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadTransactions, refreshKey]);
 
-  const formatMoney = (amount: number) =>
-    `৳${Number(amount || 0).toLocaleString("en-BD", {
-      maximumFractionDigits: 2,
-    })}`;
-
-  const formatDate = (date?: string) => {
-    if (!date) return "Date unavailable";
-
-    const parsedDate = new Date(date);
-
-    if (Number.isNaN(parsedDate.getTime())) {
-      return "Date unavailable";
-    }
-
-    return parsedDate.toLocaleString("en-BD", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  };
-
-  const statusStyles: Record<PaymentStatus, string> = {
-    VALID: "bg-green-100 text-green-700",
-    FAILED: "bg-red-100 text-red-700",
-    CANCELLED: "bg-orange-100 text-orange-700",
-  };
-
-  const statusIcons: Record<PaymentStatus, typeof CheckCircle2> = {
-    VALID: CheckCircle2,
-    FAILED: XCircle,
-    CANCELLED: Clock,
+  const refreshTransactions = () => {
+    setRefreshKey((previous) => previous + 1);
   };
 
   return (
@@ -187,11 +224,14 @@ export default function AdminTransactionsPage() {
         </div>
 
         <button
-          onClick={loadTransactions}
+          onClick={refreshTransactions}
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:opacity-50"
         >
-          <RefreshCw size={16} />
+          <RefreshCw
+            size={16}
+            className={loading ? "animate-spin" : ""}
+          />
           Refresh
         </button>
       </div>
@@ -199,7 +239,7 @@ export default function AdminTransactionsPage() {
       {/* Error */}
       {error && (
         <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle size={18} />
+          <AlertCircle size={18} className="shrink-0" />
           {error}
         </div>
       )}
@@ -208,11 +248,14 @@ export default function AdminTransactionsPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">Total Transactions</p>
+            <p className="text-sm text-[#718096]">
+              Total Transactions
+            </p>
             <Receipt size={21} className="text-[#3E7C8A]" />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-[#203B59]">
-            {totals.totalTransactions.toLocaleString()}
+            {Number(totals.totalTransactions || 0).toLocaleString("en-BD")}
           </p>
         </div>
 
@@ -221,31 +264,40 @@ export default function AdminTransactionsPage() {
             <p className="text-sm text-[#718096]">Successful</p>
             <CheckCircle2 size={21} className="text-green-600" />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-[#203B59]">
-            {totals.successfulTransactions.toLocaleString()}
+            {Number(totals.successfulTransactions || 0).toLocaleString("en-BD")}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">Failed / Cancelled</p>
+            <p className="text-sm text-[#718096]">
+              Failed / Cancelled
+            </p>
             <XCircle size={21} className="text-red-500" />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-[#203B59]">
             {(
-              totals.failedTransactions + totals.cancelledTransactions
-            ).toLocaleString()}
+              Number(totals.failedTransactions || 0) +
+              Number(totals.cancelledTransactions || 0)
+            ).toLocaleString("en-BD")}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">Successful Revenue</p>
+            <p className="text-sm text-[#718096]">
+              Total Valid Revenue
+            </p>
             <Wallet size={21} className="text-[#3E7C8A]" />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-[#203B59]">
             {formatMoney(totals.totalRevenue)}
           </p>
+
           <p className="mt-1 text-xs text-[#718096]">
             From validated payments
           </p>
@@ -260,6 +312,7 @@ export default function AdminTransactionsPage() {
               size={18}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
             />
+
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -292,6 +345,7 @@ export default function AdminTransactionsPage() {
           <h2 className="font-serif text-2xl font-bold text-[#203B59]">
             Payment History
           </h2>
+
           <p className="mt-1 text-sm text-[#718096]">
             {transactions.length} transaction
             {transactions.length !== 1 ? "s" : ""} found
@@ -311,9 +365,11 @@ export default function AdminTransactionsPage() {
               className="mx-auto mb-3 text-[#3E7C8A]"
               size={35}
             />
+
             <p className="font-semibold text-[#203B59]">
               No transactions found
             </p>
+
             <p className="mt-1 text-sm text-[#718096]">
               Payment records will appear here when available.
             </p>
@@ -321,25 +377,42 @@ export default function AdminTransactionsPage() {
         ) : (
           <div className="space-y-4">
             {transactions.map((transaction) => {
+              const status = transaction.status;
               const StatusIcon =
-                statusIcons[transaction.status] || Clock;
+                statusIcons[status] || Clock;
+
+              const buyer =
+                transaction.buyerName ||
+                transaction.buyerEmail ||
+                "Not available";
+
+              const operator =
+                transaction.operatorName ||
+                transaction.operatorEmail ||
+                "Not available";
+
+              const paymentMethod =
+                transaction.cardType ||
+                transaction.method ||
+                "Not available";
 
               return (
                 <article
                   key={transaction._id}
                   className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm"
                 >
+                  {/* Transaction Header */}
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-3">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                            statusStyles[transaction.status] ||
+                            statusStyles[status] ||
                             "bg-gray-100 text-gray-700"
                           }`}
                         >
                           <StatusIcon size={14} />
-                          {transaction.status}
+                          {status || "Unknown"}
                         </span>
 
                         <span className="text-xs text-[#718096]">
@@ -348,7 +421,7 @@ export default function AdminTransactionsPage() {
                       </div>
 
                       <h3 className="mt-3 break-all font-semibold text-[#203B59]">
-                        {transaction.tranId}
+                        {transaction.tranId || "Unavailable"}
                       </h3>
 
                       <p className="mt-1 text-xs text-[#718096]">
@@ -357,24 +430,32 @@ export default function AdminTransactionsPage() {
                     </div>
 
                     <div className="sm:text-right">
-                      <p className="text-xs text-[#718096]">Amount</p>
+                      <p className="text-xs text-[#718096]">
+                        Amount
+                      </p>
+
                       <p className="mt-1 text-2xl font-bold text-[#203B59]">
                         {formatMoney(transaction.amount)}
                       </p>
+
                       <p className="text-xs text-[#718096]">
                         {transaction.currency || "BDT"}
                       </p>
                     </div>
                   </div>
 
+                  {/* Transaction Details */}
                   <div className="mt-5 grid gap-4 border-t border-[#E5EFF2] pt-5 sm:grid-cols-2 xl:grid-cols-4">
                     <div>
                       <div className="mb-1 flex items-center gap-2 text-xs text-[#718096]">
                         <Sprout size={15} />
-                        Crop
+                        Crop / Batch
                       </div>
+
                       <p className="text-sm font-semibold text-[#263448]">
-                        {transaction.cropName || "Not available"}
+                        {transaction.cropName ||
+                          transaction.batchTitle ||
+                          "Not available"}
                       </p>
                     </div>
 
@@ -383,18 +464,20 @@ export default function AdminTransactionsPage() {
                         <UserRound size={15} />
                         Buyer
                       </div>
+
                       <p className="break-all text-sm font-medium text-[#263448]">
-                        {transaction.buyerEmail || "Not available"}
+                        {buyer}
                       </p>
                     </div>
 
                     <div>
                       <div className="mb-1 flex items-center gap-2 text-xs text-[#718096]">
-                        <Sprout size={15} />
+                        <UserRound size={15} />
                         Operator
                       </div>
+
                       <p className="break-all text-sm font-medium text-[#263448]">
-                        {transaction.operatorEmail || "Not available"}
+                        {operator}
                       </p>
                     </div>
 
@@ -403,17 +486,35 @@ export default function AdminTransactionsPage() {
                         <CreditCard size={15} />
                         Payment Method
                       </div>
+
                       <p className="text-sm font-medium text-[#263448]">
-                        {transaction.cardType || "Not available"}
+                        {paymentMethod}
                       </p>
                     </div>
                   </div>
 
-                  {transaction.orderId && (
-                    <div className="mt-4 border-t border-[#E5EFF2] pt-3">
-                      <p className="break-all text-xs text-[#718096]">
-                        Order ID: {transaction.orderId}
-                      </p>
+                  {/* Additional IDs */}
+                  {(transaction.orderId ||
+                    transaction.batchId ||
+                    transaction.valId) && (
+                    <div className="mt-4 space-y-2 border-t border-[#E5EFF2] pt-3">
+                      {transaction.orderId && (
+                        <p className="break-all text-xs text-[#718096]">
+                          Order ID: {transaction.orderId}
+                        </p>
+                      )}
+
+                      {transaction.batchId && (
+                        <p className="break-all text-xs text-[#718096]">
+                          Batch ID: {transaction.batchId}
+                        </p>
+                      )}
+
+                      {transaction.valId && (
+                        <p className="break-all text-xs text-[#718096]">
+                          Gateway Validation ID: {transaction.valId}
+                        </p>
+                      )}
                     </div>
                   )}
                 </article>
