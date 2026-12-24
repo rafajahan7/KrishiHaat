@@ -1,6 +1,13 @@
+
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, MapPin, Scale } from "lucide-react";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  MapPin,
+  Scale,
+  Sprout,
+} from "lucide-react";
 
 export interface Batch {
   _id: string;
@@ -11,20 +18,33 @@ export interface Batch {
   pricePerKg: number;
   availableKg: number;
   farmName: string;
-  image: string;
+  image?: string | null;
 }
 
 export default function BatchCard({ batch }: { batch: Batch }) {
+  const imageUrl = batch.image?.trim();
+
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#DFE7E9] bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#E5EFF2]">
-        <Image
-          src={batch.image}
-          alt={batch.cropName}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        {imageUrl ? (
+          <Image
+            src={imageUrl}
+            alt={batch.cropName}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#E5EFF2] to-[#F3F6F5]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
+              <Sprout size={34} className="text-[#3E7C8A]" />
+            </div>
+            <span className="text-xs font-semibold tracking-wide text-[#3E7C8A]">
+              Fresh from the fields
+            </span>
+          </div>
+        )}
 
         <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#203B59]">
           {batch.cropName}
@@ -72,7 +92,9 @@ export default function BatchCard({ batch }: { batch: Batch }) {
             <p className="text-xs text-[#718096]">Price per kg</p>
             <p className="mt-1 text-xl font-bold text-[#203B59]">
               ৳{batch.pricePerKg}
-              <span className="text-xs font-normal text-[#718096]"> / kg</span>
+              <span className="text-xs font-normal text-[#718096]">
+                {" "}/ kg
+              </span>
             </p>
           </div>
 

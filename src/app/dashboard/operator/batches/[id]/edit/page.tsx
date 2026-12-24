@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -12,8 +12,7 @@ import {
   Sprout,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
+import { API_URL } from "@/lib/api";
 
 interface Batch {
   _id: string;
@@ -65,13 +64,16 @@ export default function EditBatchPage() {
       return;
     }
 
+    const controller = new AbortController();
+
     async function loadBatch() {
       try {
         setLoading(true);
         setError("");
 
         const response = await fetch(
-          `${API_URL}/batches/${batchId}`
+          `${API_URL}/batches/${batchId}`,
+          { signal: controller.signal }
         );
 
         const result = await response.json();
@@ -101,17 +103,23 @@ export default function EditBatchPage() {
           deliveryCharge: String(data.deliveryCharge ?? 0),
         });
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+
         setError(
           err instanceof Error
             ? err.message
             : "Failed to load batch."
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     loadBatch();
+
+    return () => controller.abort();
   }, [session, isPending, router, batchId]);
 
   const soldKg = batch
@@ -190,6 +198,18 @@ export default function EditBatchPage() {
       return;
     }
 
+    const currentDate = new Date();
+    const todayString = [
+      currentDate.getFullYear(),
+      String(currentDate.getMonth() + 1).padStart(2, "0"),
+      String(currentDate.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    if (form.harvestDate < todayString) {
+      setError("Harvest date cannot be in the past.");
+      return;
+    }
+
     try {
       setSaving(true);
 
@@ -197,7 +217,9 @@ export default function EditBatchPage() {
       const token = tokenResult.data?.token;
 
       if (!token) {
-        throw new Error("Authentication token not found. Please log in again.");
+        throw new Error(
+          "Authentication token not found. Please log in again."
+        );
       }
 
       const response = await fetch(

@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   Plus,
   Package,
@@ -21,8 +21,6 @@ import {
   XCircle,
   Trash2,
 } from "lucide-react";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 
 interface Batch {
   _id: string;
@@ -77,6 +75,7 @@ export default function MyBatchesPage() {
         headers: {
           Authorization: `Bearer ${data.token}`,
         },
+        cache: "no-store",
       });
 
       const result = await response.json();
@@ -114,9 +113,14 @@ export default function MyBatchesPage() {
       cancelled: "cancel this batch",
     };
 
+    const warning =
+      newStatus === "cancelled"
+        ? " Cancelling a batch may cause paid orders to become Refund Pending."
+        : "";
+
     if (
       !window.confirm(
-        `Are you sure you want to ${actionLabels[newStatus]}?`
+        `Are you sure you want to ${actionLabels[newStatus]}?${warning}`
       )
     ) {
       return;
@@ -219,14 +223,17 @@ export default function MyBatchesPage() {
   const formatDate = (date: string) => {
     if (!date) return "Not specified";
 
-    return new Date(`${date.slice(0, 10)}T00:00:00`).toLocaleDateString(
-      "en-BD",
-      {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }
-    );
+    const parsedDate = new Date(`${date.slice(0, 10)}T00:00:00`);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not specified";
+    }
+
+    return parsedDate.toLocaleDateString("en-BD", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   if (isPending || !session || loading) {
@@ -569,7 +576,7 @@ export default function MyBatchesPage() {
 
                   {/* View Orders */}
                   <Link
-                    href={`/dashboard/operator/batches/${batch._id}/orders`}
+                    href={`/dashboard/operator/my-batches/${batch._id}`}
                     className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#294E70]"
                   >
                     <Package className="h-4 w-4" />

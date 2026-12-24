@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   Users,
   Search,
@@ -21,8 +22,6 @@ import {
   Home,
   AlertCircle,
 } from "lucide-react";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api/operators";
 
 type User = {
   _id: string;
@@ -58,6 +57,8 @@ export default function AdminUsersPage() {
 
         const { data, error: tokenError } = await authClient.token();
 
+        if (signal?.aborted) return;
+
         if (tokenError || !data?.token) {
           throw new Error("Please log in again.");
         }
@@ -73,7 +74,7 @@ export default function AdminUsersPage() {
         }
 
         const response = await fetch(
-          `${API_URL}/users?${params.toString()}`,
+          `${API_URL}/operators/users?${params.toString()}`,
           {
             headers: {
               Authorization: `Bearer ${data.token}`,
@@ -85,15 +86,20 @@ export default function AdminUsersPage() {
 
         const result = await response.json();
 
+        if (signal?.aborted) return;
+
         if (!response.ok || !result.success) {
           throw new Error(result.message || "Failed to load users.");
         }
 
-        if (!signal?.aborted) {
-          setUsers(Array.isArray(result.data) ? result.data : []);
-        }
+        setUsers(Array.isArray(result.data) ? result.data : []);
       } catch (err) {
-        if (signal?.aborted) return;
+        if (
+          signal?.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
+          return;
+        }
 
         setError(
           err instanceof Error ? err.message : "Something went wrong."
@@ -122,8 +128,12 @@ export default function AdminUsersPage() {
 
   async function handleRefresh() {
     setRefreshing(true);
-    await loadUsers();
-    setRefreshing(false);
+
+    try {
+      await loadUsers();
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   async function toggleVerification(user: User) {
@@ -153,7 +163,7 @@ export default function AdminUsersPage() {
       }
 
       const response = await fetch(
-        `${API_URL}/verification/${user._id}`,
+        `${API_URL}/operators/verification/${user._id}`,
         {
           method: "PATCH",
           headers: {

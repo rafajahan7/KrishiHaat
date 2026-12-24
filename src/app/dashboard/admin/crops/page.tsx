@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   Sprout,
   Plus,
@@ -12,8 +13,6 @@ import {
   X,
   RefreshCw,
 } from "lucide-react";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api/crops";
 
 type Crop = {
   _id: string;
@@ -59,7 +58,7 @@ export default function AdminCropsPage() {
 
       const token = await getToken();
 
-      const response = await fetch(`${API_URL}/admin/all`, {
+      const response = await fetch(`${API_URL}/crops/admin/all`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -132,8 +131,8 @@ export default function AdminCropsPage() {
       const token = await getToken();
 
       const url = editingId
-        ? `${API_URL}/${editingId}`
-        : API_URL;
+        ? `${API_URL}/crops/${editingId}`
+        : `${API_URL}/crops`;
 
       const response = await fetch(url, {
         method: editingId ? "PATCH" : "POST",
@@ -186,7 +185,7 @@ export default function AdminCropsPage() {
 
       const token = await getToken();
 
-      const response = await fetch(`${API_URL}/${crop._id}`, {
+      const response = await fetch(`${API_URL}/crops/${crop._id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

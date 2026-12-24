@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   ShoppingBasket,
   PackageCheck,
@@ -11,6 +12,7 @@ import {
   Wallet,
   ArrowRight,
   Loader2,
+  RefreshCw,
 } from "lucide-react";
 
 interface DashboardStats {
@@ -33,10 +35,22 @@ export default function UserDashboardPage() {
   const [stats, setStats] = useState(initialStats);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
+    if (isPending) return;
+
+    const controller = new AbortController();
+
     async function loadStats() {
       try {
+        setLoading(true);
+        setError("");
+
+        if (!session?.user) {
+          throw new Error("Please log in to view your dashboard.");
+        }
+
         const tokenResult = await authClient.token();
         const token = tokenResult.data?.token;
 
@@ -45,34 +59,49 @@ export default function UserDashboardPage() {
         }
 
         const response = await fetch(
-          "https://krishihaat-server-8j7w.onrender.com/api/orders/my-stats",
+          `${API_URL}/orders/my-stats`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache: "no-store",
+            signal: controller.signal,
           }
         );
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "Failed to load dashboard.");
+          throw new Error(
+            result.message || "Failed to load dashboard."
+          );
         }
 
-        setStats(result.stats);
+        setStats({
+          ...initialStats,
+          ...result.stats,
+        });
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
         setError(
-          err instanceof Error ? err.message : "Something went wrong."
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
-    if (session?.user) {
-      loadStats();
-    }
-  }, [session?.user]);
+    loadStats();
+
+    return () => controller.abort();
+  }, [session?.user, isPending, refreshKey]);
 
   const cards = [
     {
@@ -95,7 +124,7 @@ export default function UserDashboardPage() {
     },
     {
       label: "Total Spent",
-      value: `৳${stats.totalSpent.toLocaleString("en-BD")}`,
+      value: `৳${Number(stats.totalSpent).toLocaleString("en-BD")}`,
       icon: Wallet,
       color: "bg-purple-50 text-purple-700",
     },
@@ -115,17 +144,27 @@ export default function UserDashboardPage() {
         <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
           Buyer Workspace
         </p>
+
         <h2 className="mt-2 text-3xl font-bold text-[#203B59]">
-          Welcome back, {session?.user?.name}!
+          Welcome back, {session?.user?.name || "Buyer"}!
         </h2>
+
         <p className="mt-2 text-slate-500">
           Keep track of your harvest orders and purchases.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+          <p>{error}</p>
+
+          <button
+            onClick={() => setRefreshKey((previous) => previous + 1)}
+            className="inline-flex shrink-0 items-center gap-2 font-semibold"
+          >
+            <RefreshCw size={15} />
+            Retry
+          </button>
         </div>
       )}
 
@@ -142,6 +181,7 @@ export default function UserDashboardPage() {
                 <p className="text-sm font-medium text-slate-500">
                   {card.label}
                 </p>
+
                 <div className={`rounded-xl p-3 ${card.color}`}>
                   <Icon size={22} />
                 </div>
@@ -165,10 +205,12 @@ export default function UserDashboardPage() {
               <ShoppingBasket size={21} />
               <h3 className="font-bold">My Orders</h3>
             </div>
+
             <p className="mt-2 text-sm text-slate-500">
               View and track your harvest orders.
             </p>
           </div>
+
           <ArrowRight className="text-[#3E7C8A] transition group-hover:translate-x-1" />
         </Link>
 
@@ -181,10 +223,12 @@ export default function UserDashboardPage() {
               <Wallet size={21} />
               <h3 className="font-bold">Payment History</h3>
             </div>
+
             <p className="mt-2 text-sm text-slate-500">
               Review your payment transactions.
             </p>
           </div>
+
           <ArrowRight className="text-[#3E7C8A] transition group-hover:translate-x-1" />
         </Link>
       </div>

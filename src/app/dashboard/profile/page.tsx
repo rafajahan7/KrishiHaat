@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   UserRound,
   Mail,
@@ -14,14 +15,9 @@ import {
   Loader2,
   Save,
   RefreshCw,
-  Camera,
   Upload,
   X,
 } from "lucide-react";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://krishihaat-server-8j7w.onrender.com/api";
 
 const districts = [
   "Bagerhat", "Bandarban", "Barguna", "Barishal",

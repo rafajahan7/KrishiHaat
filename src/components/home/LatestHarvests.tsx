@@ -1,80 +1,61 @@
+
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import BatchCard, { type Batch } from "./BatchCard";
-
-const sampleBatches: Batch[] = [
-  {
-    _id: "mango-rajshahi",
-    title: "Fresh Himsagar Mango Harvest",
-    cropName: "Himsagar Mango",
-    district: "Rajshahi",
-    harvestDate: "2027-06-10",
-    pricePerKg: 120,
-    availableKg: 1850,
-    farmName: "Padma Valley Farmers",
-    image: "/images/mango.jpg",
-  },
-  {
-    _id: "lychee-dinajpur",
-    title: "Seasonal Sweet Lychee",
-    cropName: "Lychee",
-    district: "Dinajpur",
-    harvestDate: "2027-05-25",
-    pricePerKg: 95,
-    availableKg: 900,
-    farmName: "Northern Orchard Group",
-    image: "/images/lychee.jpg",
-  },
-  {
-    _id: "jackfruit-narsingdi",
-    title: "Traditional Narsingdi Jackfruit",
-    cropName: "Jackfruit",
-    district: "Narsingdi",
-    harvestDate: "2027-06-15",
-    pricePerKg: 55,
-    availableKg: 1200,
-    farmName: "Green Valley Farmers",
-    image: "/images/jackfruit.jpg",
-  },
-  {
-    _id: "pineapple-madhupur",
-    title: "Madhupur Sweet Pineapple",
-    cropName: "Pineapple",
-    district: "Tangail",
-    harvestDate: "2027-07-05",
-    pricePerKg: 65,
-    availableKg: 1500,
-    farmName: "Madhupur Harvest Collective",
-    image: "/images/pineapple.jpg",
-  },
-  {
-    _id: "banana-bogura",
-    title: "Fresh Seasonal Banana",
-    cropName: "Banana",
-    district: "Bogura",
-    harvestDate: "2027-05-30",
-    pricePerKg: 45,
-    availableKg: 750,
-    farmName: "Bogura Farm Network",
-    image: "/images/banana.jpg",
-  },
-  {
-    _id: "watermelon-kushtia",
-    title: "Summer Watermelon Harvest",
-    cropName: "Watermelon",
-    district: "Kushtia",
-    harvestDate: "2027-04-20",
-    pricePerKg: 38,
-    availableKg: 2100,
-    farmName: "Kushtia Field Collective",
-    image: "/images/watermelon.jpg",
-  },
-];
+import { API_URL } from "@/lib/api";
 
 export default function LatestHarvests() {
+  const [batches, setBatches] = useState<Batch[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchLatestBatches() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(`${API_URL}/batches`, {
+          signal: controller.signal,
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Failed to load latest harvests."
+          );
+        }
+
+        setBatches((result.data || []).slice(0, 6));
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong while loading harvests."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchLatestBatches();
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <section className="section-padding bg-white">
       <div className="container">
@@ -109,20 +90,44 @@ export default function LatestHarvests() {
           </Link>
         </motion.div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {sampleBatches.map((batch, index) => (
-            <motion.div
-              key={batch._id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.5, delay: index * 0.08 }}
-              className="h-full"
-            >
-              <BatchCard batch={batch} />
-            </motion.div>
-          ))}
-        </div>
+        {loading ? (
+          <div className="flex min-h-60 items-center justify-center">
+            <div className="flex items-center gap-3 text-[#3E7C8A]">
+              <Loader2 className="h-6 w-6 animate-spin" />
+              <span className="text-sm font-medium">
+                Loading latest harvests...
+              </span>
+            </div>
+          </div>
+        ) : error ? (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-6 py-10 text-center">
+            <p className="text-sm font-medium text-red-600">{error}</p>
+          </div>
+        ) : batches.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-gray-300 px-6 py-12 text-center">
+            <p className="font-semibold text-[#203B59]">
+              No upcoming harvests available yet.
+            </p>
+            <p className="mt-2 text-sm text-gray-500">
+              Please check back soon for fresh harvest opportunities.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {batches.map((batch, index) => (
+              <motion.div
+                key={batch._id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
+                className="h-full"
+              >
+                <BatchCard batch={batch} />
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

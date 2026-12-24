@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 
 type TestResult = {
   role: string;
@@ -25,22 +26,27 @@ export default function TestApiPage() {
       }
 
       const response = await fetch(
-        `https://krishihaat-server-8j7w.onrender.com/api/role-test/${role}`,
+        `${API_URL}/role-test/${role}`,
         {
           headers: {
             Authorization: `Bearer ${data.token}`,
           },
+          cache: "no-store",
         }
       );
 
       const responseData = await response.json();
+
+      if (!response.ok && !responseData.message) {
+        throw new Error(`Request failed with HTTP ${response.status}.`);
+      }
 
       setResults((previous) => [
         ...previous.filter((item) => item.role !== role),
         {
           role,
           status: String(response.status),
-          message: responseData.message,
+          message: responseData.message || "Request completed.",
         },
       ]);
     } catch (error) {
@@ -77,7 +83,7 @@ export default function TestApiPage() {
               disabled={loading}
               className="rounded-xl bg-[#203B59] px-5 py-3 font-semibold capitalize text-white hover:bg-[#294D70] disabled:opacity-50"
             >
-              Test {role}
+              {loading ? "Testing..." : `Test ${role}`}
             </button>
           ))}
         </div>
@@ -91,6 +97,7 @@ export default function TestApiPage() {
               <p className="font-semibold capitalize text-[#203B59]">
                 {result.role} dashboard — HTTP {result.status}
               </p>
+
               <p className="mt-1 text-sm text-[#718096]">
                 {result.message}
               </p>

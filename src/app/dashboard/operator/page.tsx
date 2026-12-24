@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   Sprout,
   Package,
@@ -38,6 +39,8 @@ export default function OperatorDashboardPage() {
   useEffect(() => {
     if (isPending) return;
 
+    const controller = new AbortController();
+
     const fetchStats = async () => {
       try {
         setLoading(true);
@@ -50,33 +53,45 @@ export default function OperatorDashboardPage() {
         }
 
         const response = await fetch(
-          "https://krishihaat-server-8j7w.onrender.com/api/batches/my-stats",
+          `${API_URL}/batches/my-stats`,
           {
             headers: {
               Authorization: `Bearer ${data.token}`,
             },
+            cache: "no-store",
+            signal: controller.signal,
           }
         );
 
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.message || "Failed to load dashboard statistics.");
+          throw new Error(
+            result.message || "Failed to load dashboard statistics."
+          );
         }
 
         setStats(result.stats || result.data || result);
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
         setError(
           err instanceof Error
             ? err.message
             : "Something went wrong."
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchStats();
+
+    return () => controller.abort();
   }, [isPending]);
 
   const statCards = [

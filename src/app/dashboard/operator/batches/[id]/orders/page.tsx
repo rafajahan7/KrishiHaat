@@ -1,10 +1,10 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   ArrowLeft,
   Package,
@@ -20,8 +20,6 @@ import {
   RefreshCw,
   User,
 } from "lucide-react";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 
 interface Batch {
   _id: string;
@@ -105,6 +103,7 @@ export default function OperatorBatchOrdersPage() {
           headers: {
             Authorization: `Bearer ${data.token}`,
           },
+          cache: "no-store",
         }
       );
 
@@ -148,7 +147,13 @@ export default function OperatorBatchOrdersPage() {
   const formatDate = (date: string) => {
     if (!date) return "Not specified";
 
-    return new Date(date).toLocaleString("en-BD", {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not specified";
+    }
+
+    return parsedDate.toLocaleString("en-BD", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -264,7 +269,7 @@ export default function OperatorBatchOrdersPage() {
               <div>
                 <p className="text-xs text-[#94A3B8]">Total Quantity</p>
                 <p className="mt-1 font-bold text-[#203B59]">
-                  {batch.totalKg.toLocaleString("en-BD")} kg
+                  {Number(batch.totalKg || 0).toLocaleString("en-BD")} kg
                 </p>
               </div>
 
@@ -273,7 +278,7 @@ export default function OperatorBatchOrdersPage() {
                   Available Quantity
                 </p>
                 <p className="mt-1 font-bold text-[#203B59]">
-                  {batch.availableKg.toLocaleString("en-BD")} kg
+                  {Number(batch.availableKg || 0).toLocaleString("en-BD")} kg
                 </p>
               </div>
             </div>
@@ -299,7 +304,7 @@ export default function OperatorBatchOrdersPage() {
               },
               {
                 label: "Kg Left",
-                value: `${batch.availableKg.toLocaleString("en-BD")} kg`,
+                value: `${Number(batch.availableKg || 0).toLocaleString("en-BD")} kg`,
                 icon: Package,
               },
               {
@@ -426,7 +431,7 @@ export default function OperatorBatchOrdersPage() {
                         <div className="space-y-3 text-sm text-[#64748B]">
                           <p className="flex items-center gap-2">
                             <User className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
-                            {order.buyerName}
+                            {order.buyerName || "Not provided"}
                           </p>
 
                           <p className="flex items-center gap-2 break-all">
@@ -436,7 +441,7 @@ export default function OperatorBatchOrdersPage() {
 
                           <p className="flex items-center gap-2">
                             <Phone className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
-                            {order.buyerPhone}
+                            {order.buyerPhone || "Not provided"}
                           </p>
                         </div>
                       </div>
@@ -450,9 +455,9 @@ export default function OperatorBatchOrdersPage() {
                           <p className="flex items-start gap-2">
                             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#3E7C8A]" />
                             <span>
-                              {order.deliveryAddress}
+                              {order.deliveryAddress || "Address not provided"}
                               <br />
-                              {order.deliveryDistrict}
+                              {order.deliveryDistrict || "District not provided"}
                             </span>
                           </p>
 

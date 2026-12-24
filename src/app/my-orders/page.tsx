@@ -10,8 +10,10 @@ import {
   MapPin,
   Package,
   ShoppingBasket,
+  RefreshCw,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import PublicLayout from "@/components/shared/PublicLayout";
 
 interface Order {
@@ -56,21 +58,42 @@ function getPaymentStyle(status: string) {
       return "bg-green-100 text-green-700";
     case "refund_pending":
       return "bg-amber-100 text-amber-700";
+    case "failed":
+    case "cancelled":
+      return "bg-red-100 text-red-700";
     default:
       return "bg-slate-100 text-slate-600";
   }
+}
+
+function formatDate(date: string, includeTime = false) {
+  if (!date) return "Not available";
+
+  const parsedDate = new Date(
+    includeTime ? date : `${date}T00:00:00`
+  );
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Not available";
+  }
+
+  return parsedDate.toLocaleDateString("en-BD");
 }
 
 export default function MyOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
 
     async function loadOrders() {
       try {
+        setLoading(true);
+        setError("");
+
         const tokenResult = await authClient.token();
         const token = tokenResult.data?.token;
 
@@ -80,12 +103,13 @@ export default function MyOrdersPage() {
         }
 
         const response = await fetch(
-          "https://krishihaat-server-8j7w.onrender.com/api/orders/my-orders",
+          `${API_URL}/orders/my-orders`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
             cache: "no-store",
+            signal: controller.signal,
           }
         );
 
@@ -97,19 +121,19 @@ export default function MyOrdersPage() {
           );
         }
 
-        if (active) {
-          setOrders(result.orders || []);
-        }
+        setOrders(result.orders || []);
       } catch (err) {
-        if (active) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Something went wrong."
-          );
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
         }
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
+        );
       } finally {
-        if (active) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -117,10 +141,8 @@ export default function MyOrdersPage() {
 
     loadOrders();
 
-    return () => {
-      active = false;
-    };
-  }, []);
+    return () => controller.abort();
+  }, [refreshKey]);
 
   if (loading) {
     return (
@@ -157,9 +179,11 @@ export default function MyOrdersPage() {
               <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
                 Your activity
               </p>
+
               <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
                 My Orders
               </h1>
+
               <p className="mt-2 text-sm text-slate-500">
                 Track your harvest pre-orders and payment status.
               </p>
@@ -167,6 +191,7 @@ export default function MyOrdersPage() {
 
             <div className="flex items-center gap-3 rounded-xl bg-white px-5 py-3 shadow-sm">
               <Package className="text-[#3E7C8A]" size={22} />
+
               <div>
                 <p className="text-xs text-slate-500">Total orders</p>
                 <p className="text-xl font-bold text-[#203B59]">
@@ -177,8 +202,18 @@ export default function MyOrdersPage() {
           </div>
 
           {error && (
-            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
-              {error}
+            <div className="mb-6 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 sm:flex-row sm:items-center sm:justify-between">
+              <p>{error}</p>
+
+              <button
+                onClick={() =>
+                  setRefreshKey((previous) => previous + 1)
+                }
+                className="inline-flex shrink-0 items-center gap-2 font-semibold"
+              >
+                <RefreshCw size={15} />
+                Retry
+              </button>
             </div>
           )}
 
@@ -233,9 +268,11 @@ export default function MyOrdersPage() {
                           <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
                             {order.cropName}
                           </p>
+
                           <h2 className="mt-1 text-xl font-bold text-[#203B59]">
                             {order.batchTitle}
                           </h2>
+
                           <p className="mt-1 text-sm text-slate-500">
                             Farm: {order.farmName || "Local farmer"}
                           </p>
@@ -261,6 +298,7 @@ export default function MyOrdersPage() {
                           <p className="text-xs text-slate-500">
                             Quantity ordered
                           </p>
+
                           <p className="mt-1 font-semibold">
                             {order.quantityKg} kg
                           </p>
@@ -270,8 +308,9 @@ export default function MyOrdersPage() {
                           <p className="text-xs text-slate-500">
                             Total amount
                           </p>
+
                           <p className="mt-1 font-bold text-[#203B59]">
-                            ৳{order.totalAmount.toLocaleString("en-BD")}
+                            ৳{Number(order.totalAmount).toLocaleString("en-BD")}
                           </p>
                         </div>
 
@@ -279,11 +318,10 @@ export default function MyOrdersPage() {
                           <p className="text-xs text-slate-500">
                             Harvest date
                           </p>
+
                           <p className="mt-1 flex items-center gap-1 font-medium">
                             <CalendarDays size={15} />
-                            {new Date(
-                              `${order.harvestDate}T00:00:00`
-                            ).toLocaleDateString("en-BD")}
+                            {formatDate(order.harvestDate)}
                           </p>
                         </div>
 
@@ -291,9 +329,10 @@ export default function MyOrdersPage() {
                           <p className="text-xs text-slate-500">
                             Delivery district
                           </p>
+
                           <p className="mt-1 flex items-center gap-1 font-medium">
                             <MapPin size={15} />
-                            {order.deliveryDistrict}
+                            {order.deliveryDistrict || "Not available"}
                           </p>
                         </div>
                       </div>
@@ -303,16 +342,14 @@ export default function MyOrdersPage() {
                           <p className="text-xs text-slate-400">
                             Transaction ID
                           </p>
+
                           <p className="mt-1 text-xs font-medium text-slate-600">
-                            {order.tranId}
+                            {order.tranId || "Not available"}
                           </p>
                         </div>
 
                         <p className="text-xs text-slate-400">
-                          Ordered{" "}
-                          {new Date(order.createdAt).toLocaleDateString(
-                            "en-BD"
-                          )}
+                          Ordered {formatDate(order.createdAt, true)}
                         </p>
                       </div>
                     </div>

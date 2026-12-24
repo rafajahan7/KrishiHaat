@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import PublicLayout from "@/components/shared/PublicLayout";
 import {
   ArrowLeft,
@@ -20,8 +21,6 @@ import {
   AlertCircle,
   LockKeyhole,
 } from "lucide-react";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 
 type Batch = {
   _id: string;
@@ -60,6 +59,8 @@ function BatchDetailsContent() {
   const isBuyer = isLoggedIn && userRole === "user";
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadBatch() {
       try {
         setLoading(true);
@@ -68,23 +69,33 @@ function BatchDetailsContent() {
         const response = await fetch(`${API_URL}/batches/${batchId}`);
         const result = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || !result.success || !result.data) {
           throw new Error(
             result.message || "Failed to load harvest details."
           );
         }
 
-        setBatch(result.data);
+        if (!cancelled) {
+          setBatch(result.data);
+        }
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Something went wrong."
-        );
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Something went wrong."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     if (batchId) loadBatch();
+
+    return () => {
+      cancelled = true;
+    };
   }, [batchId]);
 
   if (loading || sessionLoading) {

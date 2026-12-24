@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   ArrowLeft,
   Wallet,
@@ -55,6 +56,20 @@ function PaymentStatusIcon({ status }: { status: string }) {
   return <Clock size={15} />;
 }
 
+function formatDate(date: string) {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date unavailable";
+  }
+
+  return parsedDate.toLocaleDateString("en-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function UserPaymentsPage() {
   const { data: session, isPending } = authClient.useSession();
 
@@ -62,12 +77,21 @@ export default function UserPaymentsPage() {
   const [totalValidPayments, setTotalValidPayments] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
+    if (isPending) return;
+
+    const controller = new AbortController();
+
     async function loadPayments() {
       try {
         setLoading(true);
         setError("");
+
+        if (!session?.user) {
+          throw new Error("Please log in to view your payment history.");
+        }
 
         const tokenResult = await authClient.token();
         const token = tokenResult.data?.token;
@@ -77,11 +101,13 @@ export default function UserPaymentsPage() {
         }
 
         const response = await fetch(
-          "https://krishihaat-server-8j7w.onrender.com/api/payments/my-payments",
+          `${API_URL}/payments/my-payments`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache: "no-store",
+            signal: controller.signal,
           }
         );
 
@@ -94,20 +120,30 @@ export default function UserPaymentsPage() {
         }
 
         setPayments(result.payments || []);
-        setTotalValidPayments(result.totalValidPayments || 0);
+        setTotalValidPayments(
+          Number(result.totalValidPayments) || 0
+        );
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
         setError(
-          err instanceof Error ? err.message : "Something went wrong."
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
-    if (session?.user) {
-      loadPayments();
-    }
-  }, [session?.user]);
+    loadPayments();
+
+    return () => controller.abort();
+  }, [session?.user, isPending, refreshKey]);
 
   if (isPending || loading) {
     return (
@@ -131,9 +167,11 @@ export default function UserPaymentsPage() {
         <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
           Buyer Workspace
         </p>
+
         <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
           Payment History
         </h1>
+
         <p className="mt-2 text-slate-500">
           Review your harvest payment transactions.
         </p>
@@ -142,8 +180,9 @@ export default function UserPaymentsPage() {
       {error && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <p>{error}</p>
+
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => setRefreshKey((previous) => previous + 1)}
             className="inline-flex shrink-0 items-center gap-2 font-semibold"
           >
             <RefreshCw size={15} />
@@ -162,6 +201,7 @@ export default function UserPaymentsPage() {
             <p className="text-sm text-slate-500">
               Total Successful Payments
             </p>
+
             <p className="mt-1 text-3xl font-bold text-[#203B59]">
               ৳{Number(totalValidPayments).toLocaleString("en-BD")}
             </p>
@@ -215,6 +255,7 @@ export default function UserPaymentsPage() {
                         <p className="font-semibold text-[#203B59]">
                           {payment.cropName || "Harvest purchase"}
                         </p>
+
                         <p className="mt-1 text-xs text-slate-400">
                           {payment.batchId || "—"}
                         </p>
@@ -246,14 +287,7 @@ export default function UserPaymentsPage() {
                       </td>
 
                       <td className="px-6 py-5 text-sm text-slate-500">
-                        {new Date(payment.createdAt).toLocaleDateString(
-                          "en-BD",
-                          {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          }
-                        )}
+                        {formatDate(payment.createdAt)}
                       </td>
                     </tr>
                   ))}
@@ -274,6 +308,7 @@ export default function UserPaymentsPage() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
                       {payment.cropName || "Harvest purchase"}
                     </p>
+
                     <p className="mt-1 break-all font-mono text-xs text-slate-500">
                       {payment.tranId}
                     </p>
@@ -292,9 +327,11 @@ export default function UserPaymentsPage() {
                 <div className="mt-5 flex items-end justify-between gap-3">
                   <div>
                     <p className="text-xs text-slate-400">Amount</p>
+
                     <p className="mt-1 text-xl font-bold text-[#203B59]">
                       ৳{Number(payment.amount).toLocaleString("en-BD")}
                     </p>
+
                     <p className="mt-1 text-xs text-slate-500">
                       {payment.method || payment.cardType || "Method unavailable"}
                     </p>
@@ -302,7 +339,7 @@ export default function UserPaymentsPage() {
 
                   <p className="flex items-center gap-1 text-xs text-slate-500">
                     <CalendarDays size={14} />
-                    {new Date(payment.createdAt).toLocaleDateString("en-BD")}
+                    {formatDate(payment.createdAt)}
                   </p>
                 </div>
               </article>

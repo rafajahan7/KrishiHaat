@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   ArrowLeft,
   ShoppingBasket,
@@ -13,10 +14,6 @@ import {
   MapPin,
   RefreshCw,
 } from "lucide-react";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://krishihaat-server-8j7w.onrender.com/api";
 
 interface Order {
   _id: string;
@@ -64,6 +61,9 @@ function paymentStyle(status: string) {
       return "bg-teal-50 text-teal-700";
     case "refund_pending":
       return "bg-amber-50 text-amber-700";
+    case "failed":
+    case "cancelled":
+      return "bg-red-50 text-red-700";
     default:
       return "bg-slate-100 text-slate-600";
   }
@@ -80,6 +80,22 @@ function paymentLabel(status: string) {
   }
 }
 
+function formatDate(date: string) {
+  if (!date) return "Not available";
+
+  const parsedDate = new Date(`${date}T00:00:00`);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Not available";
+  }
+
+  return parsedDate.toLocaleDateString("en-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function UserOrdersPage() {
   const { data: session, isPending } = authClient.useSession();
 
@@ -87,20 +103,31 @@ export default function UserOrdersPage() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
+    if (isPending) return;
+
+    const controller = new AbortController();
 
     async function loadOrders() {
       try {
         setLoading(true);
         setError("");
 
+        if (!session?.user) {
+          throw new Error(
+            "Your session has expired. Please sign in again."
+          );
+        }
+
         const tokenResult = await authClient.token();
         const token = tokenResult.data?.token;
 
         if (!token) {
-          throw new Error("Authentication token not found. Please sign in again.");
+          throw new Error(
+            "Authentication token not found. Please sign in again."
+          );
         }
 
         const response = await fetch(
@@ -110,41 +137,40 @@ export default function UserOrdersPage() {
               Authorization: `Bearer ${token}`,
             },
             cache: "no-store",
+            signal: controller.signal,
           }
         );
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "Failed to load your orders.");
-        }
-
-        if (!cancelled) {
-          setOrders(result.orders || []);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Something went wrong."
+          throw new Error(
+            result.message || "Failed to load your orders."
           );
         }
+
+        setOrders(result.orders || []);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
+        );
       } finally {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
     }
 
-    if (session?.user) {
-      loadOrders();
-    } else if (!isPending) {
-      setLoading(false);
-    }
+    loadOrders();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [session?.user, isPending]);
+    return () => controller.abort();
+  }, [session?.user, isPending, refreshKey]);
 
   const filteredOrders =
     activeFilter === "all"
@@ -175,19 +201,24 @@ export default function UserOrdersPage() {
         <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
           Buyer Workspace
         </p>
+
         <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
           My Orders
         </h1>
+
         <p className="mt-2 text-slate-500">
           Track your harvest purchases and order progress.
         </p>
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
           <p>{error}</p>
+
           <button
-            onClick={() => window.location.reload()}
+            onClick={() =>
+              setRefreshKey((previous) => previous + 1)
+            }
             className="inline-flex shrink-0 items-center gap-2 font-semibold"
           >
             <RefreshCw size={15} />
@@ -268,9 +299,11 @@ export default function UserOrdersPage() {
                       <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
                         {order.cropName}
                       </p>
+
                       <h2 className="mt-1 text-xl font-bold text-[#203B59]">
                         {order.batchTitle}
                       </h2>
+
                       <p className="mt-1 text-sm text-slate-500">
                         Farm: {order.farmName || "Not provided"}
                       </p>
@@ -287,35 +320,41 @@ export default function UserOrdersPage() {
 
                   <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                      <p className="text-xs text-slate-400">Quantity</p>
+                      <p className="text-xs text-slate-400">
+                        Quantity
+                      </p>
+
                       <p className="mt-1 font-bold text-[#263448]">
                         {order.quantityKg} kg
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-400">Total Amount</p>
+                      <p className="text-xs text-slate-400">
+                        Total Amount
+                      </p>
+
                       <p className="mt-1 font-bold text-[#203B59]">
                         ৳{Number(order.totalAmount).toLocaleString("en-BD")}
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-400">Harvest Date</p>
+                      <p className="text-xs text-slate-400">
+                        Harvest Date
+                      </p>
+
                       <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#263448]">
                         <CalendarDays size={15} />
-                        {new Date(
-                          order.harvestDate + "T00:00:00"
-                        ).toLocaleDateString("en-BD", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        {formatDate(order.harvestDate)}
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-400">Delivery District</p>
+                      <p className="text-xs text-slate-400">
+                        Delivery District
+                      </p>
+
                       <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#263448]">
                         <MapPin size={15} />
                         {order.deliveryDistrict || "Not provided"}
@@ -327,18 +366,14 @@ export default function UserOrdersPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EEF0] bg-[#F8FAFA] px-5 py-4 sm:px-6">
                 <p className="text-xs text-slate-500">
-                  Ordered{" "}
-                  {new Date(order.createdAt).toLocaleDateString("en-BD", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  Ordered {formatDate(order.createdAt)}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-slate-500">
                     Payment:
                   </span>
+
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-bold ${paymentStyle(
                       order.paymentStatus

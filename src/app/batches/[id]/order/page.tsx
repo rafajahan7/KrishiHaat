@@ -4,6 +4,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import PublicLayout from "@/components/shared/PublicLayout";
 import {
   ArrowLeft,
@@ -66,7 +67,7 @@ function OrderContent() {
     async function loadBatch() {
       try {
         const response = await fetch(
-          `https://krishihaat-server-8j7w.onrender.com/api/batches/${batchId}`
+          `${API_URL}/batches/${batchId}`
         );
 
         const result = await response.json();
@@ -150,7 +151,7 @@ function OrderContent() {
 
       // Step 1: Create the pending order.
       const orderResponse = await fetch(
-        "https://krishihaat-server-8j7w.onrender.com/api/orders",
+        `${API_URL}/orders`,
         {
           method: "POST",
           headers: {
@@ -175,7 +176,6 @@ function OrderContent() {
         );
       }
 
-      // Support the possible order response structures.
       const createdOrder =
         orderResult.order ??
         orderResult.data?.order ??
@@ -195,7 +195,7 @@ function OrderContent() {
 
       // Step 2: Initialize SSLCommerz payment.
       const paymentResponse = await fetch(
-        `https://krishihaat-server-8j7w.onrender.com/api/payments/initiate/${orderId}`,
+        `${API_URL}/payments/initiate/${orderId}`,
         {
           method: "POST",
           headers: {

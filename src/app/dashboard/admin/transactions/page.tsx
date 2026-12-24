@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   CreditCard,
   Search,
@@ -17,8 +18,6 @@ import {
   UserRound,
   AlertCircle,
 } from "lucide-react";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 
 type PaymentStatus = "VALID" | "FAILED" | "CANCELLED";
 type Filter = "all" | PaymentStatus;

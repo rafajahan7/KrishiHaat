@@ -18,8 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
+import { API_URL } from "@/lib/api";
 
 interface Crop {
   _id: string;
@@ -55,21 +54,16 @@ const initialForm: BatchForm = {
 
 export default function NewBatchPage() {
   const router = useRouter();
-
   const { data: session, isPending } = authClient.useSession();
 
   const [crops, setCrops] = useState<Crop[]>([]);
   const [form, setForm] = useState<BatchForm>(initialForm);
-
   const [loadingCrops, setLoadingCrops] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [today, setToday] = useState("");
 
-  // Calculate today's date after the component mounts.
-  // This avoids Next.js prerendering errors.
   useEffect(() => {
     const currentDate = new Date();
 
@@ -84,7 +78,6 @@ export default function NewBatchPage() {
 
   const isVerified = session?.user?.isVerified === true;
 
-  // Authentication and role protection
   useEffect(() => {
     if (isPending) return;
 
@@ -98,18 +91,22 @@ export default function NewBatchPage() {
     }
   }, [session, isPending, router]);
 
-  // Fetch active crops
   useEffect(() => {
     if (isPending || !session || session.user.role !== "operator") {
       return;
     }
+
+    const controller = new AbortController();
 
     const fetchCrops = async () => {
       try {
         setLoadingCrops(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/crops`);
+        const response = await fetch(`${API_URL}/crops`, {
+          signal: controller.signal,
+        });
+
         const result = await response.json();
 
         if (!response.ok || !result.success) {
@@ -118,27 +115,30 @@ export default function NewBatchPage() {
 
         setCrops(result.data || []);
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+
         setError(
           err instanceof Error
             ? err.message
             : "Unable to load available crops."
         );
       } finally {
-        setLoadingCrops(false);
+        if (!controller.signal.aborted) {
+          setLoadingCrops(false);
+        }
       }
     };
 
     fetchCrops();
+
+    return () => controller.abort();
   }, [session, isPending]);
 
   const selectedCrop = crops.find(
     (crop) => crop._id === form.cropId
   );
 
-  const updateField = (
-    field: keyof BatchForm,
-    value: string
-  ) => {
+  const updateField = (field: keyof BatchForm, value: string) => {
     setForm((previous) => ({
       ...previous,
       [field]: value,
@@ -152,7 +152,6 @@ export default function NewBatchPage() {
         Number(form.deliveryCharge || 0)
       : 0;
 
-  // Create harvest batch
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
@@ -210,7 +209,6 @@ export default function NewBatchPage() {
       return;
     }
 
-    // Validate harvest date using the browser's local date.
     const currentDate = new Date();
 
     const todayString = [
@@ -259,7 +257,6 @@ export default function NewBatchPage() {
       }
 
       setSuccess("Your harvest batch was created successfully!");
-
       setForm(initialForm);
 
       setTimeout(() => {
@@ -291,7 +288,6 @@ export default function NewBatchPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      {/* Header */}
       <div>
         <Link
           href="/dashboard/operator"
@@ -310,7 +306,6 @@ export default function NewBatchPage() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#3E7C8A]">
               Operator Workspace
             </p>
-
             <h1 className="mt-1 text-3xl font-bold text-[#203B59]">
               Add Harvest Batch
             </h1>
@@ -323,16 +318,13 @@ export default function NewBatchPage() {
         </p>
       </div>
 
-      {/* Verification notice */}
       {!isVerified && (
         <div className="flex gap-3 rounded-2xl border border-[#F2BD55] bg-[#FFF8E8] p-5">
           <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#B58A35]" />
-
           <div>
             <h2 className="font-semibold text-[#203B59]">
               Verification Required
             </h2>
-
             <p className="mt-1 text-sm leading-6 text-[#64748B]">
               Your account is waiting for admin verification.
               You cannot create harvest batches until your account
@@ -342,7 +334,6 @@ export default function NewBatchPage() {
         </div>
       )}
 
-      {/* Messages */}
       {error && (
         <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 shrink-0" />
@@ -357,15 +348,12 @@ export default function NewBatchPage() {
         </div>
       )}
 
-      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-7">
-        {/* Crop information */}
         <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6">
             <h2 className="text-xl font-bold text-[#203B59]">
               Crop Information
             </h2>
-
             <p className="mt-1 text-sm text-[#64748B]">
               Select the crop you are planning to harvest.
             </p>
@@ -440,7 +428,6 @@ export default function NewBatchPage() {
                   <p className="font-semibold text-[#203B59]">
                     {selectedCrop.name}
                   </p>
-
                   <p className="text-sm text-[#64748B]">
                     {selectedCrop.category}
                     {selectedCrop.season
@@ -458,7 +445,6 @@ export default function NewBatchPage() {
               >
                 Batch Title <span className="text-red-500">*</span>
               </label>
-
               <input
                 id="title"
                 type="text"
@@ -481,7 +467,6 @@ export default function NewBatchPage() {
               >
                 Description <span className="text-red-500">*</span>
               </label>
-
               <textarea
                 id="description"
                 value={form.description}
@@ -495,7 +480,6 @@ export default function NewBatchPage() {
                 disabled={!isVerified}
                 className="w-full resize-y rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
               />
-
               <p className="mt-1 text-right text-xs text-[#94A3B8]">
                 {form.description.length}/1000
               </p>
@@ -509,7 +493,6 @@ export default function NewBatchPage() {
                 <ImagePlus className="h-4 w-4 text-[#3E7C8A]" />
                 Batch Image URL
               </label>
-
               <input
                 id="image"
                 type="url"
@@ -521,7 +504,6 @@ export default function NewBatchPage() {
                 disabled={!isVerified}
                 className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
               />
-
               <p className="mt-2 text-xs text-[#94A3B8]">
                 Optional. If left empty, the selected crop's image will be used.
               </p>
@@ -529,13 +511,11 @@ export default function NewBatchPage() {
           </div>
         </section>
 
-        {/* Harvest information */}
         <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6">
             <h2 className="text-xl font-bold text-[#203B59]">
               Harvest Details
             </h2>
-
             <p className="mt-1 text-sm text-[#64748B]">
               Tell buyers when and how much you expect to harvest.
             </p>
@@ -550,7 +530,6 @@ export default function NewBatchPage() {
                 <CalendarDays className="h-4 w-4 text-[#3E7C8A]" />
                 Harvest Date <span className="text-red-500">*</span>
               </label>
-
               <input
                 id="harvestDate"
                 type="date"
@@ -573,7 +552,6 @@ export default function NewBatchPage() {
                 <Package className="h-4 w-4 text-[#3E7C8A]" />
                 Total Quantity (kg) <span className="text-red-500">*</span>
               </label>
-
               <input
                 id="totalKg"
                 type="number"
@@ -598,7 +576,6 @@ export default function NewBatchPage() {
                 <Scale className="h-4 w-4 text-[#3E7C8A]" />
                 Minimum Order (kg) <span className="text-red-500">*</span>
               </label>
-
               <input
                 id="minOrderKg"
                 type="number"
@@ -617,13 +594,11 @@ export default function NewBatchPage() {
           </div>
         </section>
 
-        {/* Pricing */}
         <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6">
             <h2 className="text-xl font-bold text-[#203B59]">
               Pricing & Delivery
             </h2>
-
             <p className="mt-1 text-sm text-[#64748B]">
               Set your selling price and delivery charge.
             </p>
@@ -638,7 +613,6 @@ export default function NewBatchPage() {
                 <Wallet className="h-4 w-4 text-[#3E7C8A]" />
                 Price per Kg (৳) <span className="text-red-500">*</span>
               </label>
-
               <input
                 id="pricePerKg"
                 type="number"
@@ -663,7 +637,6 @@ export default function NewBatchPage() {
                 <Truck className="h-4 w-4 text-[#3E7C8A]" />
                 Delivery Charge (৳)
               </label>
-
               <input
                 id="deliveryCharge"
                 type="number"
@@ -677,23 +650,19 @@ export default function NewBatchPage() {
                 disabled={!isVerified}
                 className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
               />
-
               <p className="mt-2 text-xs text-[#94A3B8]">
                 Enter 0 if delivery is free.
               </p>
             </div>
           </div>
 
-          {/* Estimated value */}
           <div className="mt-6 rounded-2xl bg-[#203B59] p-5 text-white">
             <p className="text-sm font-medium text-white/70">
               Estimated Batch Value
             </p>
-
             <p className="mt-2 text-3xl font-bold">
               ৳{estimatedTotal.toLocaleString("en-BD")}
             </p>
-
             <p className="mt-2 text-xs leading-5 text-white/60">
               Based on total quantity × price per kg + delivery charge.
               This is an estimate, not guaranteed revenue.
@@ -701,7 +670,6 @@ export default function NewBatchPage() {
           </div>
         </section>
 
-        {/* Submit */}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Link
             href="/dashboard/operator"

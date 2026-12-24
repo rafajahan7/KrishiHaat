@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import {
   Package,
   Search,
@@ -15,8 +16,6 @@ import {
   Scale,
   AlertCircle,
 } from "lucide-react";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 
 type BatchStatus = "open" | "dispatched" | "delivered" | "cancelled";
 
@@ -128,10 +127,7 @@ export default function AdminBatchesPage() {
 
       setBatches(Array.isArray(result.data) ? result.data : []);
     } catch (err) {
-      if (
-        err instanceof Error &&
-        err.name === "AbortError"
-      ) {
+      if (err instanceof Error && err.name === "AbortError") {
         return;
       }
 
@@ -175,8 +171,7 @@ export default function AdminBatchesPage() {
       sum +
       Math.max(
         0,
-        getNumber(batch.totalKg) -
-          getNumber(batch.availableKg)
+        getNumber(batch.totalKg) - getNumber(batch.availableKg)
       ),
     0
   );

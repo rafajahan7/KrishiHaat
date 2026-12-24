@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 
 type Operator = {
   _id: string;
@@ -36,25 +37,32 @@ export default function TestOperatorsPage() {
       const token = await getToken();
 
       const response = await fetch(
-        "https://krishihaat-server-8j7w.onrender.com/api/operators/pending",
+        `${API_URL}/operators/pending`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          cache: "no-store",
         }
       );
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Failed to load operators.");
+        throw new Error(
+          result.message || "Failed to load operators."
+        );
       }
 
-      setOperators(result.data);
-      setMessage(`${result.count} pending operator(s) found.`);
+      setOperators(result.data || []);
+      setMessage(
+        `${result.count ?? result.data?.length ?? 0} pending operator(s) found.`
+      );
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Something went wrong."
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
       );
     } finally {
       setLoading(false);
@@ -69,7 +77,7 @@ export default function TestOperatorsPage() {
       const token = await getToken();
 
       const response = await fetch(
-        `https://krishihaat-server-8j7w.onrender.com/api/operators/verify/${id}`,
+        `${API_URL}/operators/verify/${id}`,
         {
           method: "PATCH",
           headers: {
@@ -81,16 +89,38 @@ export default function TestOperatorsPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Verification failed.");
+        throw new Error(
+          result.message || "Verification failed."
+        );
       }
 
-      setMessage(result.message);
+      setMessage(result.message || "Operator verified successfully.");
 
-      // Refresh pending operators
-      await fetchOperators();
+      // Refresh the pending operator list.
+      const refreshResponse = await fetch(
+        `${API_URL}/operators/pending`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        }
+      );
+
+      const refreshResult = await refreshResponse.json();
+
+      if (!refreshResponse.ok) {
+        throw new Error(
+          refreshResult.message || "Failed to refresh operators."
+        );
+      }
+
+      setOperators(refreshResult.data || []);
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Something went wrong."
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
       );
     } finally {
       setLoading(false);
@@ -135,12 +165,15 @@ export default function TestOperatorsPage() {
               <p className="mt-2 text-sm text-[#718096]">
                 Name: {operator.name}
               </p>
+
               <p className="text-sm text-[#718096]">
                 Email: {operator.email}
               </p>
+
               <p className="text-sm text-[#718096]">
                 Phone: {operator.phone || "Not provided"}
               </p>
+
               <p className="text-sm text-[#718096]">
                 District: {operator.district || "Not provided"}
               </p>

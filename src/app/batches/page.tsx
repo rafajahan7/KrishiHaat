@@ -16,8 +16,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import PublicLayout from "@/components/shared/PublicLayout";
+import { API_URL } from "@/lib/api";
 
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
 const ITEMS_PER_PAGE = 6;
 
 type Batch = {
@@ -48,6 +48,8 @@ export default function BatchesPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadBatches() {
       try {
         const response = await fetch(`${API_URL}/batches`);
@@ -57,17 +59,27 @@ export default function BatchesPage() {
           throw new Error(result.message || "Failed to load harvests.");
         }
 
-        setBatches(result.data || []);
+        if (!cancelled) {
+          setBatches(result.data || []);
+        }
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Something went wrong."
-        );
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Something went wrong."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     loadBatches();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const categories = [

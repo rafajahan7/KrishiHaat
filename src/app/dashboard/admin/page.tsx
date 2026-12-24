@@ -18,8 +18,7 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
-
-const API_URL = "https://krishihaat-server-8j7w.onrender.com/api";
+import { API_URL } from "@/lib/api";
 
 interface MonthlyRevenue {
   year: number;
@@ -91,6 +90,8 @@ export default function AdminDashboardPage() {
 
         const tokenResponse = await authClient.token();
 
+        if (cancelled) return;
+
         if (tokenResponse.error || !tokenResponse.data?.token) {
           throw new Error("Unable to retrieve your authentication token.");
         }
@@ -104,21 +105,21 @@ export default function AdminDashboardPage() {
 
         const result = await response.json();
 
+        if (cancelled) return;
+
         if (!response.ok || !result.success) {
           throw new Error(
             result.message || "Failed to load admin dashboard statistics."
           );
         }
 
-        if (!cancelled) {
-          setStats({
-            ...initialStats,
-            ...result.stats,
-            monthlyRevenue: Array.isArray(result.stats?.monthlyRevenue)
-              ? result.stats.monthlyRevenue
-              : [],
-          });
-        }
+        setStats({
+          ...initialStats,
+          ...result.stats,
+          monthlyRevenue: Array.isArray(result.stats?.monthlyRevenue)
+            ? result.stats.monthlyRevenue
+            : [],
+        });
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -338,7 +339,10 @@ export default function AdminDashboardPage() {
 
                 const barWidth =
                   maximumRevenue > 0
-                    ? Math.max((revenue / maximumRevenue) * 100, revenue > 0 ? 2 : 0)
+                    ? Math.max(
+                        (revenue / maximumRevenue) * 100,
+                        revenue > 0 ? 2 : 0
+                      )
                     : 0;
 
                 return (
