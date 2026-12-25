@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -51,10 +52,10 @@ const filters: { label: string; value: Filter }[] = [
 ];
 
 const statusStyles: Record<BatchStatus, string> = {
-  open: "bg-green-100 text-green-700",
-  dispatched: "bg-blue-100 text-blue-700",
-  delivered: "bg-purple-100 text-purple-700",
-  cancelled: "bg-red-100 text-red-700",
+  open: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+  dispatched: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+  delivered: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300",
+  cancelled: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
 };
 
 const getNumber = (value: number | undefined) =>
@@ -183,16 +184,16 @@ export default function AdminBatchesPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3E7C8A]">
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--secondary)]">
             <Package size={17} />
             MARKETPLACE MANAGEMENT
           </div>
 
-          <h1 className="font-serif text-3xl font-bold text-[#203B59] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
             Harvest Batches
           </h1>
 
-          <p className="mt-2 text-sm text-[#718096]">
+          <p className="mt-2 text-sm text-[var(--muted)]">
             Monitor all harvest batches posted by farmer operators.
           </p>
         </div>
@@ -200,7 +201,7 @@ export default function AdminBatchesPage() {
         <button
           onClick={() => loadBatches()}
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
         >
           <RefreshCw
             size={16}
@@ -212,7 +213,7 @@ export default function AdminBatchesPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle size={18} className="shrink-0" />
             {error}
@@ -221,7 +222,7 @@ export default function AdminBatchesPage() {
           <button
             onClick={() => loadBatches()}
             disabled={loading}
-            className="self-start rounded-lg border border-red-200 px-3 py-1.5 font-semibold transition hover:bg-red-100 disabled:opacity-50 sm:self-auto"
+            className="self-start rounded-lg border border-red-200 px-3 py-1.5 font-semibold transition hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:hover:bg-red-900/40 sm:self-auto"
           >
             Try Again
           </button>
@@ -230,68 +231,68 @@ export default function AdminBatchesPage() {
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">
+            <p className="text-sm text-[var(--muted)]">
               Matching Batches
             </p>
-            <Package size={21} className="text-[#3E7C8A]" />
+            <Package size={21} className="text-[var(--secondary)]" />
           </div>
 
-          <p className="mt-3 text-3xl font-bold text-[#203B59]">
+          <p className="mt-3 text-3xl font-bold text-[var(--foreground)]">
             {batches.length}
           </p>
 
-          <p className="mt-1 text-xs text-[#718096]">
+          <p className="mt-1 text-xs text-[var(--muted)]">
             Based on current filters
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">
+            <p className="text-sm text-[var(--muted)]">
               Matching Harvest
             </p>
-            <Sprout size={21} className="text-[#3E7C8A]" />
+            <Sprout size={21} className="text-[var(--secondary)]" />
           </div>
 
-          <p className="mt-3 text-3xl font-bold text-[#203B59]">
+          <p className="mt-3 text-3xl font-bold text-[var(--foreground)]">
             {totalKg.toLocaleString("en-BD")} kg
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#718096]">
+            <p className="text-sm text-[var(--muted)]">
               Matching Sold Quantity
             </p>
-            <Scale size={21} className="text-[#3E7C8A]" />
+            <Scale size={21} className="text-[var(--secondary)]" />
           </div>
 
-          <p className="mt-3 text-3xl font-bold text-[#203B59]">
+          <p className="mt-3 text-3xl font-bold text-[var(--foreground)]">
             {soldKg.toLocaleString("en-BD")} kg
           </p>
 
-          <p className="mt-1 text-xs text-[#718096]">
+          <p className="mt-1 text-xs text-[var(--muted)]">
             {availableKg.toLocaleString("en-BD")} kg still available
           </p>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <section className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row">
           <div className="relative flex-1">
             <Search
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"
             />
 
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search crop, batch, operator, farm, or district..."
-              className="w-full rounded-xl border border-[#DCE5E8] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#3E7C8A]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] py-3 pl-11 pr-4 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)]"
             />
           </div>
 
@@ -302,8 +303,8 @@ export default function AdminBatchesPage() {
                 onClick={() => setFilter(item.value)}
                 className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                   filter === item.value
-                    ? "bg-[#203B59] text-white"
-                    : "bg-[#E5EFF2] text-[#203B59] hover:bg-[#D5E4E8]"
+                    ? "bg-[var(--secondary)] text-[#111C29]"
+                    : "bg-[var(--surface-secondary)] text-[var(--foreground)] hover:bg-[var(--surface-blue)]"
                 }`}
               >
                 {item.label}
@@ -316,11 +317,11 @@ export default function AdminBatchesPage() {
       {/* Batch List */}
       <section>
         <div className="mb-5">
-          <h2 className="font-serif text-2xl font-bold text-[#203B59]">
+          <h2 className="font-serif text-2xl font-bold text-[var(--foreground)]">
             All Harvest Listings
           </h2>
 
-          <p className="mt-1 text-sm text-[#718096]">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             {batches.length} batch
             {batches.length !== 1 ? "es" : ""} found
           </p>
@@ -329,22 +330,22 @@ export default function AdminBatchesPage() {
         {loading ? (
           <div className="flex min-h-48 items-center justify-center">
             <Loader2
-              className="animate-spin text-[#3E7C8A]"
+              className="animate-spin text-[var(--secondary)]"
               size={30}
             />
           </div>
         ) : batches.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#DCE5E8] bg-white py-16 text-center">
+          <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] py-16 text-center">
             <Package
-              className="mx-auto mb-3 text-[#3E7C8A]"
+              className="mx-auto mb-3 text-[var(--secondary)]"
               size={35}
             />
 
-            <p className="font-semibold text-[#203B59]">
+            <p className="font-semibold text-[var(--foreground)]">
               No batches found
             </p>
 
-            <p className="mt-1 text-sm text-[#718096]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Try changing your search or status filter.
             </p>
 
@@ -354,7 +355,7 @@ export default function AdminBatchesPage() {
                   setSearch("");
                   setFilter("all");
                 }}
-                className="mt-4 rounded-xl bg-[#E5EFF2] px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#D5E4E8]"
+                className="mt-4 rounded-xl bg-[var(--surface-blue)] px-4 py-2.5 text-sm font-semibold text-[var(--foreground)] transition hover:opacity-80"
               >
                 Clear Filters
               </button>
@@ -379,10 +380,10 @@ export default function AdminBatchesPage() {
               return (
                 <article
                   key={batch._id}
-                  className="overflow-hidden rounded-2xl border border-[#DCE5E8] bg-white shadow-sm"
+                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm"
                 >
                   {/* Image and Status */}
-                  <div className="relative h-48 bg-[#E5EFF2]">
+                  <div className="relative h-48 bg-[var(--surface-blue)]">
                     {batch.image ? (
                       <img
                         src={batch.image}
@@ -393,7 +394,7 @@ export default function AdminBatchesPage() {
                       <div className="flex h-full items-center justify-center">
                         <Sprout
                           size={45}
-                          className="text-[#3E7C8A]"
+                          className="text-[var(--secondary)]"
                         />
                       </div>
                     )}
@@ -401,7 +402,7 @@ export default function AdminBatchesPage() {
                     <span
                       className={`absolute right-4 top-4 rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
                         statusStyles[batch.status] ||
-                        "bg-gray-100 text-gray-700"
+                        "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
                       }`}
                     >
                       {batch.status || "Unknown"}
@@ -418,50 +419,50 @@ export default function AdminBatchesPage() {
                   <div className="space-y-4 p-5">
                     {/* Batch Information */}
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--secondary)]">
                         {batch.category || "Harvest"}
                       </p>
 
-                      <h3 className="mt-1 font-serif text-2xl font-bold text-[#203B59]">
+                      <h3 className="mt-1 font-serif text-2xl font-bold text-[var(--foreground)]">
                         {batch.title}
                       </h3>
 
-                      <p className="mt-1 text-sm text-[#718096]">
+                      <p className="mt-1 text-sm text-[var(--muted)]">
                         {batch.cropName}
                       </p>
                     </div>
 
                     {/* Batch Details */}
                     <div className="grid grid-cols-2 gap-3 text-sm">
-                      <div className="flex min-w-0 items-center gap-2 text-[#718096]">
+                      <div className="flex min-w-0 items-center gap-2 text-[var(--muted)]">
                         <MapPin size={16} className="shrink-0" />
                         <span className="truncate">
                           {batch.district || "Not specified"}
                         </span>
                       </div>
 
-                      <div className="flex min-w-0 items-center gap-2 text-[#718096]">
+                      <div className="flex min-w-0 items-center gap-2 text-[var(--muted)]">
                         <CalendarDays size={16} className="shrink-0" />
                         <span>{formatDate(batch.harvestDate)}</span>
                       </div>
 
-                      <div className="flex min-w-0 items-center gap-2 text-[#718096]">
+                      <div className="flex min-w-0 items-center gap-2 text-[var(--muted)]">
                         <UserRound size={16} className="shrink-0" />
                         <span className="truncate">
                           {batch.operatorName || "Unknown operator"}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 text-[#718096]">
+                      <div className="flex items-center gap-2 text-[var(--muted)]">
                         <Scale size={16} className="shrink-0" />
                         Min. {getNumber(batch.minOrderKg)} kg
                       </div>
                     </div>
 
                     {batch.farmName && (
-                      <p className="text-sm text-[#718096]">
+                      <p className="text-sm text-[var(--muted)]">
                         Farm:{" "}
-                        <span className="font-medium text-[#263448]">
+                        <span className="font-medium text-[var(--foreground)]">
                           {batch.farmName}
                         </span>
                       </p>
@@ -470,53 +471,53 @@ export default function AdminBatchesPage() {
                     {/* Sold Quantity */}
                     <div>
                       <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#203B59]">
+                        <span className="font-semibold text-[var(--foreground)]">
                           {sold.toLocaleString("en-BD")} kg sold
                         </span>
 
-                        <span className="text-[#718096]">
+                        <span className="text-[var(--muted)]">
                           {batchAvailable.toLocaleString("en-BD")} kg available
                         </span>
                       </div>
 
-                      <div className="h-2 overflow-hidden rounded-full bg-[#E5EFF2]">
+                      <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-blue)]">
                         <div
-                          className="h-full rounded-full bg-[#3E7C8A] transition-all"
+                          className="h-full rounded-full bg-[var(--secondary)] transition-all"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
 
-                      <p className="mt-2 text-xs text-[#718096]">
+                      <p className="mt-2 text-xs text-[var(--muted)]">
                         Total: {batchTotal.toLocaleString("en-BD")} kg
                       </p>
                     </div>
 
                     {/* Pricing */}
-                    <div className="flex items-center justify-between border-t border-[#E5EFF2] pt-4">
+                    <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
                       <div>
-                        <p className="text-xs text-[#718096]">
+                        <p className="text-xs text-[var(--muted)]">
                           Price per kg
                         </p>
 
-                        <p className="text-xl font-bold text-[#203B59]">
+                        <p className="text-xl font-bold text-[var(--foreground)]">
                           ৳{getNumber(batch.pricePerKg).toLocaleString("en-BD")}
                         </p>
                       </div>
 
                       <div className="text-right">
-                        <p className="text-xs text-[#718096]">
+                        <p className="text-xs text-[var(--muted)]">
                           Total Harvest
                         </p>
 
-                        <p className="text-lg font-semibold text-[#203B59]">
+                        <p className="text-lg font-semibold text-[var(--foreground)]">
                           {batchTotal.toLocaleString("en-BD")} kg
                         </p>
                       </div>
                     </div>
 
                     {/* Operator Email */}
-                    <div className="border-t border-[#E5EFF2] pt-3">
-                      <p className="break-all text-xs text-[#718096]">
+                    <div className="border-t border-[var(--border)] pt-3">
+                      <p className="break-all text-xs text-[var(--muted)]">
                         Operator: {batch.operatorEmail}
                       </p>
                     </div>
