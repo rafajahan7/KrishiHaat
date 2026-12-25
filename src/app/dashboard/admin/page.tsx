@@ -19,6 +19,7 @@ import {
 
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 
 interface MonthlyRevenue {
   year: number;
@@ -71,13 +72,16 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminStats>(initialStats);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (isPending) return;
 
     if (!session?.user) {
+      const message = "Please log in to access the admin dashboard.";
       setLoading(false);
-      setError("Please log in to access the admin dashboard.");
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -93,7 +97,9 @@ export default function AdminDashboardPage() {
         if (cancelled) return;
 
         if (tokenResponse.error || !tokenResponse.data?.token) {
-          throw new Error("Unable to retrieve your authentication token.");
+          throw new Error(
+            "Unable to retrieve your authentication token."
+          );
         }
 
         const response = await fetch(`${API_URL}/admin/stats`, {
@@ -122,11 +128,13 @@ export default function AdminDashboardPage() {
         });
       } catch (err) {
         if (!cancelled) {
-          setError(
+          const message =
             err instanceof Error
               ? err.message
-              : "Something went wrong while loading statistics."
-          );
+              : "Something went wrong while loading statistics.";
+
+          setError(message);
+          toast.error(message);
         }
       } finally {
         if (!cancelled) {
@@ -140,7 +148,7 @@ export default function AdminDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [isPending, session?.user?.id]);
+  }, [isPending, session?.user?.id, refreshKey]);
 
   const formatCurrency = (amount: number) =>
     `৳${Number(amount || 0).toLocaleString("en-BD")}`;
@@ -203,16 +211,29 @@ export default function AdminDashboardPage() {
   if (error) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
-        <div className="flex items-center gap-3">
-          <AlertCircle className="h-6 w-6 text-red-500" />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="h-6 w-6 shrink-0 text-red-500" />
 
-          <div>
-            <h2 className="font-semibold text-red-800">
-              Unable to load dashboard
-            </h2>
+            <div>
+              <h2 className="font-semibold text-red-800">
+                Unable to load dashboard
+              </h2>
 
-            <p className="mt-1 text-sm text-red-700">{error}</p>
+              <p className="mt-1 text-sm text-red-700">{error}</p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setRefreshKey((previous) => previous + 1)
+            }
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#203B59] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3E7C8A]"
+          >
+            <RefreshCw size={16} />
+            Retry
+          </button>
         </div>
       </div>
     );

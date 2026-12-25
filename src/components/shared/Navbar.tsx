@@ -4,7 +4,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, X, Sprout, ArrowRight, LogOut, LayoutDashboard } from "lucide-react";
+import {
+  Menu,
+  X,
+  Sprout,
+  ArrowRight,
+  LogOut,
+  LayoutDashboard,
+} from "lucide-react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
@@ -22,6 +30,8 @@ const dashboardRoutes = {
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const router = useRouter();
 
   const { data: session, isPending } = authClient.useSession();
@@ -31,13 +41,28 @@ export default function Navbar() {
   const dashboardHref = role ? dashboardRoutes[role] : "/dashboard";
 
   async function handleLogout() {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+
     try {
-      await authClient.signOut();
+      const result = await authClient.signOut();
+
+      if (result.error) {
+        toast.error(result.error.message || "Logout failed. Please try again.");
+        return;
+      }
+
+      toast.success("You have been logged out successfully.");
       setMenuOpen(false);
+
       router.push("/login");
       router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
+      toast.error("Something went wrong while logging out.");
+    } finally {
+      setLoggingOut(false);
     }
   }
 
@@ -88,11 +113,13 @@ export default function Navbar() {
               </Link>
 
               <button
+                type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-2 rounded-lg border border-[#DFE7E9] px-4 py-2 text-sm font-semibold text-[#D9534F] transition-colors hover:border-[#D9534F] hover:bg-[#FFF0EF]"
+                disabled={loggingOut}
+                className="flex items-center gap-2 rounded-lg border border-[#DFE7E9] px-4 py-2 text-sm font-semibold text-[#D9534F] transition-colors hover:border-[#D9534F] hover:bg-[#FFF0EF] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LogOut size={16} />
-                Sign Out
+                {loggingOut ? "Signing Out..." : "Sign Out"}
               </button>
             </>
           ) : (
@@ -154,11 +181,13 @@ export default function Navbar() {
                   </Link>
 
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="flex items-center gap-2 text-left text-sm font-semibold text-[#D9534F]"
+                    disabled={loggingOut}
+                    className="flex items-center gap-2 text-left text-sm font-semibold text-[#D9534F] disabled:opacity-60"
                   >
                     <LogOut size={16} />
-                    Sign Out
+                    {loggingOut ? "Signing Out..." : "Sign Out"}
                   </button>
                 </>
               ) : (

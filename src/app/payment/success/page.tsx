@@ -1,10 +1,10 @@
-
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Loader2, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
 import PublicLayout from "@/components/shared/PublicLayout";
 
 function PaymentSuccessContent() {
@@ -14,6 +14,18 @@ function PaymentSuccessContent() {
   const status = searchParams.get("status");
 
   const isReview = status === "review";
+
+  useEffect(() => {
+    if (isReview) {
+      toast.info(
+        "Your payment is under review. Please check your order status later."
+      );
+    } else {
+      toast.info(
+        "Payment response received. Waiting for server-side verification."
+      );
+    }
+  }, [isReview]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F3F6F5] px-4 py-12">

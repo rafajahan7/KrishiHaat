@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 
 interface Crop {
   _id: string;
@@ -125,11 +125,13 @@ export default function NewBatchPage() {
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
 
-        setError(
+        const message =
           err instanceof Error
             ? err.message
-            : "Unable to load available crops."
-        );
+            : "Unable to load available crops.";
+
+        setError(message);
+        toast.error(message);
       } finally {
         if (!controller.signal.aborted) {
           setLoadingCrops(false);
@@ -159,39 +161,51 @@ export default function NewBatchPage() {
     setError("");
     setSuccess("");
 
+    if (generatingDescription) return;
+
     if (!isVerified) {
-      setAiError("Your operator account must be verified first.");
+      const message = "Your operator account must be verified first.";
+      setAiError(message);
+      toast.error(message);
       return;
     }
 
     if (!form.cropId || !selectedCrop) {
-      setAiError("Please select a crop first.");
+      const message = "Please select a crop first.";
+      setAiError(message);
+      toast.error(message);
       return;
     }
 
     const district = session?.user?.district?.trim();
 
     if (!district) {
-      setAiError(
-        "Your registered district is missing. Please update your operator profile."
-      );
+      const message =
+        "Your registered district is missing. Please update your operator profile.";
+      setAiError(message);
+      toast.error(message);
       return;
     }
 
     if (!quality.trim()) {
-      setAiError(
-        "Please provide some quality details about your harvest."
-      );
+      const message =
+        "Please provide some quality details about your harvest.";
+      setAiError(message);
+      toast.error(message);
       return;
     }
 
     if (quality.trim().length > 500) {
-      setAiError("Quality details must not exceed 500 characters.");
+      const message = "Quality details must not exceed 500 characters.";
+      setAiError(message);
+      toast.error(message);
       return;
     }
 
     if (keywords.trim().length > 300) {
-      setAiError("Keywords must not exceed 300 characters.");
+      const message = "Keywords must not exceed 300 characters.";
+      setAiError(message);
+      toast.error(message);
       return;
     }
 
@@ -227,8 +241,7 @@ export default function NewBatchPage() {
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message ||
-            "Failed to generate the description."
+          result.message || "Failed to generate the description."
         );
       }
 
@@ -247,12 +260,16 @@ export default function NewBatchPage() {
         ...previous,
         description: generatedDescription.trim(),
       }));
+
+      toast.success("AI description generated successfully.");
     } catch (err) {
-      setAiError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Unable to generate a description. Please try again."
-      );
+          : "Unable to generate a description. Please try again.";
+
+      setAiError(message);
+      toast.error(message);
     } finally {
       setGeneratingDescription(false);
     }
@@ -270,18 +287,23 @@ export default function NewBatchPage() {
   ) => {
     event.preventDefault();
 
+    if (submitting) return;
+
     setError("");
     setSuccess("");
 
     if (!isVerified) {
-      setError(
-        "Your operator account must be verified before creating a batch."
-      );
+      const message =
+        "Your operator account must be verified before creating a batch.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
     if (!form.cropId) {
-      setError("Please select a crop.");
+      const message = "Please select a crop.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -289,7 +311,9 @@ export default function NewBatchPage() {
       !Number.isInteger(Number(form.totalKg)) ||
       Number(form.totalKg) <= 0
     ) {
-      setError("Total quantity must be a positive whole number.");
+      const message = "Total quantity must be a positive whole number.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -297,12 +321,16 @@ export default function NewBatchPage() {
       !Number.isInteger(Number(form.minOrderKg)) ||
       Number(form.minOrderKg) <= 0
     ) {
-      setError("Minimum order must be a positive whole number.");
+      const message = "Minimum order must be a positive whole number.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
     if (Number(form.minOrderKg) > Number(form.totalKg)) {
-      setError("Minimum order cannot exceed total quantity.");
+      const message = "Minimum order cannot exceed total quantity.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -310,7 +338,9 @@ export default function NewBatchPage() {
       !Number.isFinite(Number(form.pricePerKg)) ||
       Number(form.pricePerKg) <= 0
     ) {
-      setError("Price per kg must be greater than zero.");
+      const message = "Price per kg must be greater than zero.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -318,7 +348,9 @@ export default function NewBatchPage() {
       !Number.isFinite(Number(form.deliveryCharge)) ||
       Number(form.deliveryCharge) < 0
     ) {
-      setError("Delivery charge cannot be negative.");
+      const message = "Delivery charge cannot be negative.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -331,7 +363,9 @@ export default function NewBatchPage() {
     ].join("-");
 
     if (!form.harvestDate || form.harvestDate < todayString) {
-      setError("Please select today or a future harvest date.");
+      const message = "Please select today or a future harvest date.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -372,6 +406,8 @@ export default function NewBatchPage() {
       }
 
       setSuccess("Your harvest batch was created successfully!");
+      toast.success("Harvest batch created successfully!");
+
       setForm(initialForm);
 
       setTimeout(() => {
@@ -379,11 +415,13 @@ export default function NewBatchPage() {
         router.refresh();
       }, 1500);
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Something went wrong while creating the batch."
-      );
+          : "Something went wrong while creating the batch.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 import {
   Users,
   Search,
@@ -21,6 +22,7 @@ import {
   CalendarDays,
   Home,
   AlertCircle,
+  X,
 } from "lucide-react";
 
 type User = {
@@ -48,6 +50,7 @@ export default function AdminUsersPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const loadUsers = useCallback(
     async (signal?: AbortSignal) => {
@@ -101,9 +104,11 @@ export default function AdminUsersPage() {
           return;
         }
 
-        setError(
-          err instanceof Error ? err.message : "Something went wrong."
-        );
+        const errorMessage =
+          err instanceof Error ? err.message : "Something went wrong.";
+
+        setError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         if (!signal?.aborted) {
           setLoading(false);
@@ -136,20 +141,11 @@ export default function AdminUsersPage() {
     }
   }
 
-  async function toggleVerification(user: User) {
+  async function handleVerification() {
+    if (!selectedUser || updatingId) return;
+
+    const user = selectedUser;
     const nextStatus = !user.isVerified;
-
-    const action = nextStatus
-      ? "verify"
-      : "revoke verification for";
-
-    if (
-      !window.confirm(
-        `Are you sure you want to ${action} ${user.name}?`
-      )
-    ) {
-      return;
-    }
 
     try {
       setUpdatingId(user._id);
@@ -184,16 +180,22 @@ export default function AdminUsersPage() {
         );
       }
 
-      setMessage(
+      const successMessage =
         result.message ||
-          `Operator ${nextStatus ? "verified" : "verification revoked"} successfully.`
-      );
+        `Operator ${nextStatus ? "verified" : "verification revoked"} successfully.`;
+
+      setMessage(successMessage);
+      toast.success(successMessage);
+
+      setSelectedUser(null);
 
       await loadUsers();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const errorMessage =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setUpdatingId(null);
     }
@@ -267,9 +269,20 @@ export default function AdminUsersPage() {
 
       {/* Messages */}
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          <p>{error}</p>
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <AlertCircle size={18} className="mt-0.5 shrink-0" />
+            <p>{error}</p>
+          </div>
+
+          <button
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="inline-flex shrink-0 items-center gap-2 font-semibold"
+          >
+            <RefreshCw size={15} />
+            Retry
+          </button>
         </div>
       )}
 
@@ -395,6 +408,30 @@ export default function AdminUsersPage() {
               className="animate-spin text-[#3E7C8A]"
               size={30}
             />
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-dashed border-[#DCE5E8] bg-white py-12 text-center">
+            <AlertCircle
+              className="mx-auto mb-3 text-red-500"
+              size={35}
+            />
+
+            <p className="font-semibold text-[#203B59]">
+              Unable to display users
+            </p>
+
+            <p className="mt-1 text-sm text-[#718096]">
+              Please try loading the accounts again.
+            </p>
+
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#203B59] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3E7C8A] disabled:opacity-50"
+            >
+              <RefreshCw size={15} />
+              Try Again
+            </button>
           </div>
         ) : users.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#DCE5E8] bg-white py-16 text-center">
@@ -555,7 +592,7 @@ export default function AdminUsersPage() {
 
                   {user.role === "operator" && (
                     <button
-                      onClick={() => toggleVerification(user)}
+                      onClick={() => setSelectedUser(user)}
                       disabled={updatingId === user._id}
                       className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         user.isVerified === true
@@ -563,12 +600,7 @@ export default function AdminUsersPage() {
                           : "bg-[#203B59] text-white hover:bg-[#3E7C8A]"
                       }`}
                     >
-                      {updatingId === user._id ? (
-                        <Loader2
-                          size={15}
-                          className="animate-spin"
-                        />
-                      ) : user.isVerified === true ? (
+                      {user.isVerified === true ? (
                         <ShieldAlert size={15} />
                       ) : (
                         <ShieldCheck size={15} />
@@ -594,6 +626,96 @@ export default function AdminUsersPage() {
           </div>
         )}
       </section>
+
+      {/* Verification Confirmation Modal */}
+      {selectedUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between">
+              <div
+                className={`flex h-12 w-12 items-center justify-center rounded-xl ${
+                  selectedUser.isVerified
+                    ? "bg-red-50 text-red-600"
+                    : "bg-[#E5EFF2] text-[#203B59]"
+                }`}
+              >
+                {selectedUser.isVerified ? (
+                  <ShieldAlert size={25} />
+                ) : (
+                  <ShieldCheck size={25} />
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedUser(null)}
+                disabled={!!updatingId}
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                aria-label="Close confirmation"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <h2 className="mt-5 text-xl font-bold text-[#203B59]">
+              {selectedUser.isVerified
+                ? "Revoke Operator Verification?"
+                : "Verify This Operator?"}
+            </h2>
+
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              {selectedUser.isVerified
+                ? `Are you sure you want to revoke verification for ${selectedUser.name}? This operator may lose access to verified operator features.`
+                : `Are you sure you want to verify ${selectedUser.name}? This will allow the operator to access verified operator features and create harvest batches.`}
+            </p>
+
+            {selectedUser.farmName && (
+              <div className="mt-4 rounded-xl bg-[#F3F6F5] p-3">
+                <p className="text-xs text-slate-500">
+                  Farm / Group Name
+                </p>
+
+                <p className="mt-1 font-semibold text-[#203B59]">
+                  {selectedUser.farmName}
+                </p>
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedUser(null)}
+                disabled={!!updatingId}
+                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleVerification}
+                disabled={!!updatingId}
+                className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                  selectedUser.isVerified
+                    ? "bg-red-600 hover:bg-red-700"
+                    : "bg-[#203B59] hover:bg-[#3E7C8A]"
+                }`}
+              >
+                {updatingId ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Updating...
+                  </>
+                ) : selectedUser.isVerified ? (
+                  "Yes, Revoke"
+                ) : (
+                  "Yes, Verify"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

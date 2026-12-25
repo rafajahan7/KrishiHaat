@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
@@ -6,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
 import PublicLayout from "@/components/shared/PublicLayout";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   Loader2,
@@ -89,9 +89,13 @@ function OrderContent() {
         setBatch(loadedBatch);
         setQuantityKg(loadedBatch.minOrderKg);
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Something went wrong."
-        );
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Something went wrong.";
+
+        setError(message);
+        toast.error(message);
       } finally {
         setLoading(false);
       }
@@ -106,6 +110,9 @@ function OrderContent() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (submitting) return;
+
     setError("");
 
     if (!isLoggedIn) {
@@ -118,19 +125,25 @@ function OrderContent() {
     }
 
     if (!isBuyer) {
-      setError("Only buyers can place orders.");
+      const message = "Only buyers can place orders.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
     if (!batch) return;
 
     if (!Number.isInteger(quantityKg) || quantityKg < batch.minOrderKg) {
-      setError(`Minimum order is ${batch.minOrderKg} kg.`);
+      const message = `Minimum order is ${batch.minOrderKg} kg.`;
+      setError(message);
+      toast.error(message);
       return;
     }
 
     if (quantityKg > batch.availableKg) {
-      setError(`Only ${batch.availableKg} kg is available.`);
+      const message = `Only ${batch.availableKg} kg is available.`;
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -141,6 +154,8 @@ function OrderContent() {
       const token = tokenResult.data?.token;
 
       if (!token) {
+        toast.error("Your session has expired. Please log in again.");
+
         router.push(
           `/login?callbackURL=${encodeURIComponent(
             `/batches/${batchId}/order`
@@ -217,14 +232,17 @@ function OrderContent() {
       }
 
       // Step 3: Redirect to SSLCommerz hosted checkout.
+      toast.success("Order created! Redirecting to secure payment...");
+
       window.location.assign(paymentResult.gatewayUrl);
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Something went wrong."
-      );
+          : "Something went wrong.";
 
+      setError(message);
+      toast.error(message);
       setSubmitting(false);
     }
   }

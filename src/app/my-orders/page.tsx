@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 import PublicLayout from "@/components/shared/PublicLayout";
 
 interface Order {
@@ -98,6 +98,7 @@ export default function MyOrdersPage() {
         const token = tokenResult.data?.token;
 
         if (!token) {
+          toast.info("Please log in to view your orders.");
           window.location.href = "/login";
           return;
         }
@@ -127,11 +128,13 @@ export default function MyOrdersPage() {
           return;
         }
 
-        setError(
+        const message =
           err instanceof Error
             ? err.message
-            : "Something went wrong."
-        );
+            : "Something went wrong.";
+
+        setError(message);
+        toast.error(message);
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);

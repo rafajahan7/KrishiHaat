@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
 import {
@@ -20,6 +21,7 @@ import {
   CheckCircle2,
   XCircle,
   Trash2,
+  AlertTriangle,
 } from "lucide-react";
 
 interface Batch {
@@ -42,6 +44,11 @@ interface Batch {
 
 type BatchStatus = "dispatched" | "delivered" | "cancelled";
 
+interface StatusConfirmation {
+  batch: Batch;
+  status: BatchStatus;
+}
+
 const statusStyles: Record<string, string> = {
   open: "bg-emerald-50 text-emerald-700",
   dispatched: "bg-blue-50 text-blue-700",
@@ -58,7 +65,10 @@ export default function MyBatchesPage() {
   const [filter, setFilter] = useState("all");
   const [updatingBatchId, setUpdatingBatchId] = useState("");
   const [deletingBatchId, setDeletingBatchId] = useState("");
+
   const [batchToDelete, setBatchToDelete] = useState<Batch | null>(null);
+  const [statusConfirmation, setStatusConfirmation] =
+    useState<StatusConfirmation | null>(null);
 
   const fetchBatches = useCallback(async () => {
     try {
@@ -86,11 +96,13 @@ export default function MyBatchesPage() {
 
       setBatches(result.data || []);
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Something went wrong while loading batches."
-      );
+          : "Something went wrong while loading batches.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -103,28 +115,23 @@ export default function MyBatchesPage() {
     fetchBatches();
   }, [session, isPending, fetchBatches]);
 
-  const handleStatusChange = async (
-    batchId: string,
+  // Open the status confirmation modal.
+  const requestStatusChange = (
+    batch: Batch,
     newStatus: BatchStatus
   ) => {
-    const actionLabels: Record<BatchStatus, string> = {
-      dispatched: "mark this batch as dispatched",
-      delivered: "mark this batch as delivered",
-      cancelled: "cancel this batch",
-    };
+    setStatusConfirmation({
+      batch,
+      status: newStatus,
+    });
+  };
 
-    const warning =
-      newStatus === "cancelled"
-        ? " Cancelling a batch may cause paid orders to become Refund Pending."
-        : "";
+  // Execute the status change after confirmation.
+  const handleStatusChange = async () => {
+    if (!statusConfirmation) return;
 
-    if (
-      !window.confirm(
-        `Are you sure you want to ${actionLabels[newStatus]}?${warning}`
-      )
-    ) {
-      return;
-    }
+    const { batch, status: newStatus } = statusConfirmation;
+    const batchId = batch._id;
 
     try {
       setUpdatingBatchId(batchId);
@@ -156,18 +163,30 @@ export default function MyBatchesPage() {
         );
       }
 
+      toast.success(
+        newStatus === "dispatched"
+          ? "Batch marked as dispatched successfully."
+          : newStatus === "delivered"
+            ? "Batch marked as delivered successfully."
+            : "Batch cancelled successfully."
+      );
+
+      setStatusConfirmation(null);
       await fetchBatches();
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Failed to update batch status."
-      );
+          : "Failed to update batch status.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setUpdatingBatchId("");
     }
   };
 
+  // Delete batch after confirmation.
   const handleDeleteBatch = async () => {
     if (!batchToDelete) return;
 
@@ -203,13 +222,16 @@ export default function MyBatchesPage() {
       );
 
       setBatchToDelete(null);
+      toast.success("Harvest batch deleted successfully.");
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Failed to delete this batch."
-      );
+          : "Failed to delete this batch.";
+
+      setError(message);
       setBatchToDelete(null);
+      toast.error(message);
     } finally {
       setDeletingBatchId("");
     }
@@ -247,6 +269,43 @@ export default function MyBatchesPage() {
   if (session.user.role !== "operator") {
     return null;
   }
+
+  const statusDetails = statusConfirmation
+    ? {
+        dispatched: {
+          title: "Mark Batch as Dispatched?",
+          description:
+            "Confirm that this harvest batch has been dispatched. Its status will change to dispatched.",
+          button: "Confirm Dispatch",
+          icon: Truck,
+          color: "bg-blue-600 hover:bg-blue-700",
+          iconColor: "text-blue-600",
+          iconBackground: "bg-blue-50",
+        },
+        delivered: {
+          title: "Mark Batch as Delivered?",
+          description:
+            "Confirm that this harvest batch has been delivered successfully to its buyers.",
+          button: "Confirm Delivery",
+          icon: CheckCircle2,
+          color: "bg-purple-600 hover:bg-purple-700",
+          iconColor: "text-purple-600",
+          iconBackground: "bg-purple-50",
+        },
+        cancelled: {
+          title: "Cancel Harvest Batch?",
+          description:
+            "Are you sure you want to cancel this batch? Paid orders may become Refund Pending, depending on the backend cancellation rules.",
+          button: "Confirm Cancellation",
+          icon: XCircle,
+          color: "bg-red-600 hover:bg-red-700",
+          iconColor: "text-red-600",
+          iconBackground: "bg-red-50",
+        },
+      }[statusConfirmation.status]
+    : null;
+
+  const StatusIcon = statusDetails?.icon;
 
   return (
     <div className="space-y-8">
@@ -527,7 +586,7 @@ export default function MyBatchesPage() {
 
                         <button
                           onClick={() =>
-                            handleStatusChange(batch._id, "dispatched")
+                            requestStatusChange(batch, "dispatched")
                           }
                           disabled={
                             isUpdating ||
@@ -545,7 +604,7 @@ export default function MyBatchesPage() {
 
                         <button
                           onClick={() =>
-                            handleStatusChange(batch._id, "cancelled")
+                            requestStatusChange(batch, "cancelled")
                           }
                           disabled={isUpdating}
                           className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
@@ -559,7 +618,7 @@ export default function MyBatchesPage() {
                     {batch.status === "dispatched" && (
                       <button
                         onClick={() =>
-                          handleStatusChange(batch._id, "delivered")
+                          requestStatusChange(batch, "delivered")
                         }
                         disabled={isUpdating}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-50 px-4 py-3 text-sm font-bold text-purple-700 transition hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-50"
@@ -609,6 +668,76 @@ export default function MyBatchesPage() {
         </div>
       )}
 
+      {/* Status confirmation modal */}
+      {statusConfirmation && statusDetails && StatusIcon && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="status-confirmation-title"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div
+              className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${statusDetails.iconBackground}`}
+            >
+              <StatusIcon
+                className={`h-7 w-7 ${statusDetails.iconColor}`}
+              />
+            </div>
+
+            <h2
+              id="status-confirmation-title"
+              className="mt-4 text-center text-xl font-bold text-[#203B59]"
+            >
+              {statusDetails.title}
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-6 text-[#64748B]">
+              {statusDetails.description}
+            </p>
+
+            <div className="mt-4 rounded-xl bg-[#F3F6F5] p-3 text-center">
+              <p className="text-xs text-[#64748B]">Selected batch</p>
+              <p className="mt-1 font-semibold text-[#203B59]">
+                {statusConfirmation.batch.title}
+              </p>
+            </div>
+
+            {statusConfirmation.status === "cancelled" && (
+              <div className="mt-3 flex gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                Paid orders may require refunds after cancellation.
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                onClick={() => setStatusConfirmation(null)}
+                disabled={updatingBatchId === statusConfirmation.batch._id}
+                className="flex-1 rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm font-semibold text-[#64748B] transition hover:bg-[#F3F6F5] disabled:opacity-50"
+              >
+                Go Back
+              </button>
+
+              <button
+                onClick={handleStatusChange}
+                disabled={updatingBatchId === statusConfirmation.batch._id}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${statusDetails.color}`}
+              >
+                {updatingBatchId === statusConfirmation.batch._id ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Updating...
+                  </>
+                ) : (
+                  statusDetails.button
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Delete confirmation dialog */}
       {batchToDelete && (
         <div
@@ -638,9 +767,9 @@ export default function MyBatchesPage() {
             </p>
 
             <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">
-              A batch with confirmed, dispatched, or delivered orders, or
-              pending refunds, should not be deleted. You will see an error
-              if the batch still has protected order records.
+              A batch with protected order records or pending refunds may
+              not be eligible for deletion. The server will check this
+              before deleting.
             </p>
 
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">

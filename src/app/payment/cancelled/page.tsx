@@ -1,15 +1,21 @@
-
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Ban, Loader2, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
 import PublicLayout from "@/components/shared/PublicLayout";
 
 function PaymentCancelledContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
+
+  useEffect(() => {
+    toast.warning(
+      "You cancelled the payment process. Your order has not been confirmed."
+    );
+  }, []);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F3F6F5] px-4 py-12">

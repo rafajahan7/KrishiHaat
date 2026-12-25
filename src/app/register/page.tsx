@@ -37,6 +37,8 @@ export default function RegisterPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (loading) return;
+
     const formData = new FormData(event.currentTarget);
 
     const name = String(formData.get("name") || "").trim();
@@ -148,7 +150,6 @@ export default function RegisterPage() {
                 <label className="mb-2 block text-sm font-semibold text-[#263448]">
                   Full Name
                 </label>
-
                 <input
                   name="name"
                   type="text"
@@ -162,7 +163,6 @@ export default function RegisterPage() {
                 <label className="mb-2 block text-sm font-semibold text-[#263448]">
                   Email Address
                 </label>
-
                 <input
                   name="email"
                   type="email"
@@ -176,7 +176,6 @@ export default function RegisterPage() {
                 <label className="mb-2 block text-sm font-semibold text-[#263448]">
                   Password
                 </label>
-
                 <input
                   name="password"
                   type="password"
@@ -187,7 +186,6 @@ export default function RegisterPage() {
                   placeholder="Create a password"
                   className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 outline-none transition focus:border-[#3E7C8A]"
                 />
-
                 <p className="mt-2 text-xs text-[#718096]">
                   At least 6 characters, including one uppercase and one lowercase letter.
                 </p>
@@ -197,7 +195,6 @@ export default function RegisterPage() {
                 <label className="mb-2 block text-sm font-semibold text-[#263448]">
                   Phone Number
                 </label>
-
                 <input
                   name="phone"
                   type="tel"
@@ -211,7 +208,6 @@ export default function RegisterPage() {
                 <label className="mb-2 block text-sm font-semibold text-[#263448]">
                   District
                 </label>
-
                 <select
                   name="district"
                   required
@@ -221,7 +217,6 @@ export default function RegisterPage() {
                   <option value="" disabled>
                     Select your district
                   </option>
-
                   {districts.map((district) => (
                     <option key={district} value={district}>
                       {district}
@@ -235,7 +230,6 @@ export default function RegisterPage() {
                   <label className="mb-2 block text-sm font-semibold text-[#263448]">
                     Farm / Group Name
                   </label>
-
                   <input
                     name="farmName"
                     type="text"
@@ -243,7 +237,6 @@ export default function RegisterPage() {
                     placeholder="Enter your farm or farmer group name"
                     className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 outline-none transition focus:border-[#3E7C8A]"
                   />
-
                   <p className="mt-2 text-xs text-[#718096]">
                     Operator accounts require admin verification before posting harvest batches.
                   </p>

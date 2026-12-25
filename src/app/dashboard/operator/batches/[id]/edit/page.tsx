@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -11,6 +10,7 @@ import {
   AlertCircle,
   Sprout,
 } from "lucide-react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
 
@@ -105,11 +105,11 @@ export default function EditBatchPage() {
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
 
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to load batch."
-        );
+        const message =
+          err instanceof Error ? err.message : "Failed to load batch.";
+
+        setError(message);
+        toast.error(message);
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -139,10 +139,15 @@ export default function EditBatchPage() {
     }));
   }
 
+  function showError(message: string) {
+    setError(message);
+    toast.error(message);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!batch) return;
+    if (saving || !batch) return;
 
     setError("");
 
@@ -154,7 +159,7 @@ export default function EditBatchPage() {
       !form.pricePerKg ||
       !form.minOrderKg
     ) {
-      setError("Please complete all required fields.");
+      showError("Please complete all required fields.");
       return;
     }
 
@@ -162,12 +167,12 @@ export default function EditBatchPage() {
       !Number.isInteger(Number(form.totalKg)) ||
       Number(form.totalKg) <= 0
     ) {
-      setError("Total quantity must be a positive whole number.");
+      showError("Total quantity must be a positive whole number.");
       return;
     }
 
     if (Number(form.totalKg) < soldKg) {
-      setError(
+      showError(
         `Total quantity cannot be less than ${soldKg} kg already sold.`
       );
       return;
@@ -178,7 +183,7 @@ export default function EditBatchPage() {
       Number(form.minOrderKg) <= 0 ||
       Number(form.minOrderKg) > Number(form.totalKg)
     ) {
-      setError("Please enter a valid minimum order quantity.");
+      showError("Please enter a valid minimum order quantity.");
       return;
     }
 
@@ -186,7 +191,7 @@ export default function EditBatchPage() {
       !Number.isFinite(Number(form.pricePerKg)) ||
       Number(form.pricePerKg) <= 0
     ) {
-      setError("Price per kg must be greater than zero.");
+      showError("Price per kg must be greater than zero.");
       return;
     }
 
@@ -194,7 +199,7 @@ export default function EditBatchPage() {
       !Number.isFinite(Number(form.deliveryCharge)) ||
       Number(form.deliveryCharge) < 0
     ) {
-      setError("Delivery charge cannot be negative.");
+      showError("Delivery charge cannot be negative.");
       return;
     }
 
@@ -206,7 +211,7 @@ export default function EditBatchPage() {
     ].join("-");
 
     if (form.harvestDate < todayString) {
-      setError("Harvest date cannot be in the past.");
+      showError("Harvest date cannot be in the past.");
       return;
     }
 
@@ -251,14 +256,17 @@ export default function EditBatchPage() {
         );
       }
 
+      toast.success("Harvest batch updated successfully.");
+
       router.push("/dashboard/operator/my-batches");
       router.refresh();
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Something went wrong."
-      );
+          : "Something went wrong.";
+
+      showError(message);
     } finally {
       setSaving(false);
     }

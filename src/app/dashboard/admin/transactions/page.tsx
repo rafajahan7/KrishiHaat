@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 import {
   CreditCard,
   Search,
@@ -165,18 +165,17 @@ export default function AdminTransactionsPage() {
           ...(result.totals || {}),
         });
       } catch (err) {
-        if (
-          err instanceof Error &&
-          err.name === "AbortError"
-        ) {
+        if (err instanceof Error && err.name === "AbortError") {
           return;
         }
 
-        setError(
+        const errorMessage =
           err instanceof Error
             ? err.message
-            : "Something went wrong."
-        );
+            : "Something went wrong.";
+
+        setError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         if (!signal.aborted) {
           setLoading(false);
@@ -201,6 +200,11 @@ export default function AdminTransactionsPage() {
 
   const refreshTransactions = () => {
     setRefreshKey((previous) => previous + 1);
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    setFilter("all");
   };
 
   return (
@@ -237,9 +241,19 @@ export default function AdminTransactionsPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle size={18} className="shrink-0" />
-          {error}
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={18} className="shrink-0" />
+            {error}
+          </div>
+
+          <button
+            onClick={refreshTransactions}
+            disabled={loading}
+            className="self-start rounded-lg border border-red-200 px-3 py-1.5 font-semibold transition hover:bg-red-100 disabled:opacity-50 sm:self-auto"
+          >
+            Try Again
+          </button>
         </div>
       )}
 
@@ -370,15 +384,25 @@ export default function AdminTransactionsPage() {
             </p>
 
             <p className="mt-1 text-sm text-[#718096]">
-              Payment records will appear here when available.
+              {search || filter !== "all"
+                ? "Try changing your search or status filter."
+                : "Payment records will appear here when available."}
             </p>
+
+            {(search || filter !== "all") && (
+              <button
+                onClick={clearFilters}
+                className="mt-4 rounded-xl bg-[#E5EFF2] px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#D5E4E8]"
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
             {transactions.map((transaction) => {
               const status = transaction.status;
-              const StatusIcon =
-                statusIcons[status] || Clock;
+              const StatusIcon = statusIcons[status] || Clock;
 
               const buyer =
                 transaction.buyerName ||

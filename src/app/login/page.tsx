@@ -25,6 +25,8 @@ export default function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (loading || googleLoading) return;
+
     const formData = new FormData(event.currentTarget);
 
     const email = String(formData.get("email") || "")
@@ -64,6 +66,8 @@ export default function LoginPage() {
   }
 
   async function handleGoogleLogin() {
+    if (loading || googleLoading) return;
+
     setGoogleLoading(true);
 
     try {

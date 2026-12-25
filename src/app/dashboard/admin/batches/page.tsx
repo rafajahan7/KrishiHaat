@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 import {
   Package,
   Search,
@@ -131,11 +131,13 @@ export default function AdminBatchesPage() {
         return;
       }
 
-      setError(
+      const errorMessage =
         err instanceof Error
           ? err.message
-          : "Something went wrong."
-      );
+          : "Something went wrong.";
+
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       if (!signal?.aborted) {
         setLoading(false);
@@ -210,9 +212,19 @@ export default function AdminBatchesPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle size={18} className="shrink-0" />
-          {error}
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={18} className="shrink-0" />
+            {error}
+          </div>
+
+          <button
+            onClick={() => loadBatches()}
+            disabled={loading}
+            className="self-start rounded-lg border border-red-200 px-3 py-1.5 font-semibold transition hover:bg-red-100 disabled:opacity-50 sm:self-auto"
+          >
+            Try Again
+          </button>
         </div>
       )}
 
@@ -335,6 +347,18 @@ export default function AdminBatchesPage() {
             <p className="mt-1 text-sm text-[#718096]">
               Try changing your search or status filter.
             </p>
+
+            {(search || filter !== "all") && (
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setFilter("all");
+                }}
+                className="mt-4 rounded-xl bg-[#E5EFF2] px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#D5E4E8]"
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid gap-5 lg:grid-cols-2">

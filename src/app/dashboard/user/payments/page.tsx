@@ -1,10 +1,10 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   Wallet,
@@ -128,11 +128,13 @@ export default function UserPaymentsPage() {
           return;
         }
 
-        setError(
+        const message =
           err instanceof Error
             ? err.message
-            : "Something went wrong."
-        );
+            : "Something went wrong.";
+
+        setError(message);
+        toast.error(message);
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);

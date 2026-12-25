@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { toast } from "sonner";
 import {
   Sprout,
   Plus,
@@ -12,6 +12,7 @@ import {
   Loader2,
   X,
   RefreshCw,
+  AlertCircle,
 } from "lucide-react";
 
 type Crop = {
@@ -38,6 +39,8 @@ export default function AdminCropsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [selectedCrop, setSelectedCrop] = useState<Crop | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -73,9 +76,11 @@ export default function AdminCropsPage() {
 
       setCrops(result.data || []);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const errorMessage =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -123,6 +128,8 @@ export default function AdminCropsPage() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    if (saving) return;
+
     try {
       setSaving(true);
       setError("");
@@ -149,37 +156,42 @@ export default function AdminCropsPage() {
         throw new Error(result.message || "Failed to save crop.");
       }
 
-      setMessage(
-        editingId
-          ? "Crop updated successfully!"
-          : "Crop created successfully!"
-      );
+      const successMessage = editingId
+        ? "Crop updated successfully!"
+        : "Crop created successfully!";
+
+      setMessage(successMessage);
+      toast.success(successMessage);
 
       setForm(initialForm);
       setEditingId(null);
 
       await loadCrops();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const errorMessage =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setSaving(false);
     }
   }
 
-  async function toggleCropStatus(crop: Crop) {
+  function toggleCropStatus(crop: Crop) {
+    setSelectedCrop(crop);
+    setError("");
+    setMessage("");
+  }
+
+  async function confirmStatusChange() {
+    if (!selectedCrop || updatingId) return;
+
+    const crop = selectedCrop;
     const action = crop.isActive ? "deactivate" : "activate";
 
-    if (
-      !window.confirm(
-        `Are you sure you want to ${action} ${crop.name}?`
-      )
-    ) {
-      return;
-    }
-
     try {
+      setUpdatingId(crop._id);
       setError("");
       setMessage("");
 
@@ -204,12 +216,23 @@ export default function AdminCropsPage() {
         );
       }
 
-      setMessage(`${crop.name} ${action}d successfully.`);
+      const successMessage = `${crop.name} ${
+        action === "activate" ? "activated" : "deactivated"
+      } successfully.`;
+
+      setMessage(successMessage);
+      toast.success(successMessage);
+
+      setSelectedCrop(null);
       await loadCrops();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const errorMessage =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setUpdatingId(null);
     }
   }
 
@@ -237,14 +260,18 @@ export default function AdminCropsPage() {
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:opacity-50"
         >
-          <RefreshCw size={16} />
+          <RefreshCw
+            size={16}
+            className={loading ? "animate-spin" : ""}
+          />
           Refresh
         </button>
       </div>
 
       {/* Feedback Messages */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle size={17} className="mt-0.5 shrink-0" />
           {error}
         </div>
       )}
@@ -497,13 +524,19 @@ export default function AdminCropsPage() {
 
                     <button
                       onClick={() => toggleCropStatus(crop)}
-                      className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                      disabled={updatingId === crop._id}
+                      className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         crop.isActive
                           ? "bg-red-50 text-red-600 hover:bg-red-100"
                           : "bg-green-50 text-green-700 hover:bg-green-100"
                       }`}
                     >
-                      <Power size={15} />
+                      {updatingId === crop._id ? (
+                        <Loader2 size={15} className="animate-spin" />
+                      ) : (
+                        <Power size={15} />
+                      )}
+
                       {crop.isActive ? "Deactivate" : "Activate"}
                     </button>
                   </div>
@@ -513,6 +546,86 @@ export default function AdminCropsPage() {
           </div>
         )}
       </section>
+
+      {/* Status Confirmation Modal */}
+      {selectedCrop && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => {
+            if (!updatingId) setSelectedCrop(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="crop-confirmation-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-start justify-between">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E5EFF2]">
+                <Power size={23} className="text-[#3E7C8A]" />
+              </div>
+
+              <button
+                onClick={() => setSelectedCrop(null)}
+                disabled={!!updatingId}
+                className="rounded-lg p-2 text-[#718096] transition hover:bg-[#E5EFF2] disabled:opacity-50"
+                aria-label="Close confirmation"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <h3
+              id="crop-confirmation-title"
+              className="font-serif text-xl font-bold text-[#203B59]"
+            >
+              {selectedCrop.isActive ? "Deactivate Crop?" : "Activate Crop?"}
+            </h3>
+
+            <p className="mt-2 text-sm leading-6 text-[#718096]">
+              Are you sure you want to{" "}
+              <span className="font-semibold text-[#203B59]">
+                {selectedCrop.isActive ? "deactivate" : "activate"}{" "}
+                {selectedCrop.name}
+              </span>
+              ?
+              {selectedCrop.isActive
+                ? " This crop will no longer be available for new harvest batches."
+                : " This crop will become available for new harvest batches."}
+            </p>
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                onClick={() => setSelectedCrop(null)}
+                disabled={!!updatingId}
+                className="rounded-xl border border-[#DCE5E8] px-5 py-3 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={confirmStatusChange}
+                disabled={!!updatingId}
+                className="flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A] disabled:opacity-60"
+              >
+                {updatingId ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Power size={16} />
+                )}
+
+                {updatingId
+                  ? "Updating..."
+                  : selectedCrop.isActive
+                    ? "Yes, Deactivate"
+                    : "Yes, Activate"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
