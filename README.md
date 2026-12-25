@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KrishiHaat
 
-## Getting Started
+KrishiHaat is a farm-to-home platform where farmers can list their upcoming harvests and buyers can pre-order fresh agricultural products directly from them.
 
-First, run the development server:
+## Live Website
+https://krishi-haat-green.vercel.app/
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
+- User registration and login with Google authentication.
+- Browse and search harvest batches.
+- Pre-order agricultural products.
+- Online payment using SSLCommerz.
+- Separate dashboards for buyers, operators, and admins.
+- Manage harvest batches, users, and crops.
+- AI assistance using Gemini.
+- Responsive design with light and dark mode.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Technologies Used
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Better Auth
+- MongoDB
+- Node.js and Express.js
+- Framer Motion
+- Lucide React
+- Sonner
+- SSLCommerz
+- Google Gemini
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+Open http://localhost:3000 to view the website.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Admin Login
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Email: r@r.com
+- Password: 12345678Aa
 
-## Deploy on Vercel
+## Backend
+Backend API: https://krishihaat-server-8j7w.onrender.com
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Developer
+Developed as a university project.
