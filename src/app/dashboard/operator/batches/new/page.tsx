@@ -16,6 +16,7 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Sparkles,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
@@ -63,6 +64,13 @@ export default function NewBatchPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [today, setToday] = useState("");
+
+  // AI description generator state
+  const [quality, setQuality] = useState("");
+  const [keywords, setKeywords] = useState("");
+  const [generatingDescription, setGeneratingDescription] =
+    useState(false);
+  const [aiError, setAiError] = useState("");
 
   useEffect(() => {
     const currentDate = new Date();
@@ -143,6 +151,111 @@ export default function NewBatchPage() {
       ...previous,
       [field]: value,
     }));
+  };
+
+  // Generate a description using the backend Gemini API
+  const handleGenerateDescription = async () => {
+    setAiError("");
+    setError("");
+    setSuccess("");
+
+    if (!isVerified) {
+      setAiError("Your operator account must be verified first.");
+      return;
+    }
+
+    if (!form.cropId || !selectedCrop) {
+      setAiError("Please select a crop first.");
+      return;
+    }
+
+    const district = session?.user?.district?.trim();
+
+    if (!district) {
+      setAiError(
+        "Your registered district is missing. Please update your operator profile."
+      );
+      return;
+    }
+
+    if (!quality.trim()) {
+      setAiError(
+        "Please provide some quality details about your harvest."
+      );
+      return;
+    }
+
+    if (quality.trim().length > 500) {
+      setAiError("Quality details must not exceed 500 characters.");
+      return;
+    }
+
+    if (keywords.trim().length > 300) {
+      setAiError("Keywords must not exceed 300 characters.");
+      return;
+    }
+
+    try {
+      setGeneratingDescription(true);
+
+      const { data, error: tokenError } = await authClient.token();
+
+      if (tokenError || !data?.token) {
+        throw new Error(
+          "Authentication failed. Please log in again."
+        );
+      }
+
+      const response = await fetch(
+        `${API_URL}/ai/generate-description`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${data.token}`,
+          },
+          body: JSON.stringify({
+            cropId: form.cropId,
+            district,
+            quality: quality.trim(),
+            keywords: keywords.trim(),
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message ||
+            "Failed to generate the description."
+        );
+      }
+
+      const generatedDescription = result.data?.description;
+
+      if (
+        typeof generatedDescription !== "string" ||
+        !generatedDescription.trim()
+      ) {
+        throw new Error(
+          "The AI service returned an empty description. Please try again."
+        );
+      }
+
+      setForm((previous) => ({
+        ...previous,
+        description: generatedDescription.trim(),
+      }));
+    } catch (err) {
+      setAiError(
+        err instanceof Error
+          ? err.message
+          : "Unable to generate a description. Please try again."
+      );
+    } finally {
+      setGeneratingDescription(false);
+    }
   };
 
   const estimatedTotal =
@@ -228,7 +341,9 @@ export default function NewBatchPage() {
       const { data, error: tokenError } = await authClient.token();
 
       if (tokenError || !data?.token) {
-        throw new Error("Authentication failed. Please log in again.");
+        throw new Error(
+          "Authentication failed. Please log in again."
+        );
       }
 
       const payload = {
@@ -385,6 +500,8 @@ export default function NewBatchPage() {
                       : previous.title,
                     image: crop?.image || "",
                   }));
+
+                  setAiError("");
                 }}
                 disabled={loadingCrops || !isVerified}
                 required
@@ -458,6 +575,127 @@ export default function NewBatchPage() {
                 disabled={!isVerified}
                 className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
               />
+            </div>
+
+            {/* AI Description Generator */}
+            <div className="rounded-2xl border border-[#DCE5E8] bg-[#F8FAFA] p-5 sm:p-6">
+              <div className="flex items-start gap-3">
+                <div className="rounded-xl bg-[#E5EFF2] p-2.5">
+                  <Sparkles className="h-5 w-5 text-[#3E7C8A]" />
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-[#203B59]">
+                    AI Batch Description Writer
+                  </h3>
+                  <p className="mt-1 text-sm leading-6 text-[#64748B]">
+                    Let KrishiHaat AI create a professional harvest
+                    description using your selected crop and details.
+                    You can edit the generated description afterward.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label
+                    htmlFor="quality"
+                    className="mb-2 block text-sm font-semibold text-[#263448]"
+                  >
+                    Harvest Quality Details
+                    <span className="ml-1 text-red-500">*</span>
+                  </label>
+
+                  <textarea
+                    id="quality"
+                    value={quality}
+                    onChange={(event) => {
+                      setQuality(event.target.value);
+                      setAiError("");
+                    }}
+                    placeholder="Describe your actual harvest quality, freshness, ripeness, appearance, or other relevant details..."
+                    rows={3}
+                    maxLength={500}
+                    disabled={!isVerified || generatingDescription}
+                    className="w-full resize-y rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                  />
+
+                  <p className="mt-1 text-right text-xs text-[#94A3B8]">
+                    {quality.length}/500
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="keywords"
+                    className="mb-2 block text-sm font-semibold text-[#263448]"
+                  >
+                    Additional Keywords
+                    <span className="ml-1 font-normal text-[#94A3B8]">
+                      (Optional)
+                    </span>
+                  </label>
+
+                  <input
+                    id="keywords"
+                    type="text"
+                    value={keywords}
+                    onChange={(event) => {
+                      setKeywords(event.target.value);
+                      setAiError("");
+                    }}
+                    placeholder="e.g. Sweet, juicy, seasonal harvest"
+                    maxLength={300}
+                    disabled={!isVerified || generatingDescription}
+                    className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                  />
+
+                  <p className="mt-1 text-right text-xs text-[#94A3B8]">
+                    {keywords.length}/300
+                  </p>
+                </div>
+
+                {aiError && (
+                  <div
+                    role="alert"
+                    className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                  >
+                    <AlertCircle className="h-5 w-5 shrink-0" />
+                    <p>{aiError}</p>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleGenerateDescription}
+                  disabled={
+                    !isVerified ||
+                    !form.cropId ||
+                    !quality.trim() ||
+                    generatingDescription
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#203B59] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#2B526F] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                >
+                  {generatingDescription ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Generating Description...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4" />
+                      Generate with AI
+                    </>
+                  )}
+                </button>
+
+                <p className="text-xs leading-5 text-[#94A3B8]">
+                  AI-generated content may need corrections. Always
+                  review the description to ensure it accurately
+                  represents your harvest. Availability may depend
+                  on Gemini API usage limits.
+                </p>
+              </div>
             </div>
 
             <div>
