@@ -100,31 +100,31 @@ export default function RegisterPage() {
 
   return (
     <PublicLayout>
-      <main className="min-h-screen bg-[#F3F6F5] px-4 py-12">
+      <main className="min-h-screen bg-[var(--background)] px-4 py-12">
         <div className="mx-auto max-w-2xl">
           <div className="mb-8 text-center">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#3E7C8A]">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
               Join the harvest movement
             </p>
 
-            <h1 className="font-serif text-4xl font-bold text-[#203B59]">
+            <h1 className="font-serif text-4xl font-bold text-[var(--foreground)]">
               Create your account
             </h1>
 
-            <p className="mt-3 text-[#526477]">
+            <p className="mt-3 text-[var(--muted)]">
               Connect directly with Bangladesh&apos;s farming communities.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm sm:p-9">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-9">
             <div className="mb-7 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setAccountType("user")}
                 className={`flex items-center justify-center gap-2 rounded-xl border p-4 font-semibold transition ${
                   accountType === "user"
-                    ? "border-[#203B59] bg-[#203B59] text-white"
-                    : "border-[#DCE5E8] text-[#526477] hover:bg-[#F3F6F5]"
+                    ? "border-[var(--secondary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--foreground)] hover:bg-[var(--surface-blue)]"
                 }`}
               >
                 <UserRound size={19} />
@@ -136,8 +136,8 @@ export default function RegisterPage() {
                 onClick={() => setAccountType("operator")}
                 className={`flex items-center justify-center gap-2 rounded-xl border p-4 font-semibold transition ${
                   accountType === "operator"
-                    ? "border-[#203B59] bg-[#203B59] text-white"
-                    : "border-[#DCE5E8] text-[#526477] hover:bg-[#F3F6F5]"
+                    ? "border-[var(--secondary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--foreground)] hover:bg-[var(--surface-blue)]"
                 }`}
               >
                 <Sprout size={19} />
@@ -147,7 +147,7 @@ export default function RegisterPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                <label className="mb-2 block text-sm font-semibold text-[var(--foreground)]">
                   Full Name
                 </label>
                 <input
@@ -155,12 +155,12 @@ export default function RegisterPage() {
                   type="text"
                   required
                   placeholder="Enter your full name"
-                  className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 outline-none transition focus:border-[#3E7C8A]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)]"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                <label className="mb-2 block text-sm font-semibold text-[var(--foreground)]">
                   Email Address
                 </label>
                 <input
@@ -168,12 +168,12 @@ export default function RegisterPage() {
                   type="email"
                   required
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 outline-none transition focus:border-[#3E7C8A]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)]"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                <label className="mb-2 block text-sm font-semibold text-[var(--foreground)]">
                   Password
                 </label>
                 <input
@@ -184,15 +184,15 @@ export default function RegisterPage() {
                   pattern="(?=.*[a-z])(?=.*[A-Z]).{6,}"
                   title="At least 6 characters, including one uppercase and one lowercase letter."
                   placeholder="Create a password"
-                  className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 outline-none transition focus:border-[#3E7C8A]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)]"
                 />
-                <p className="mt-2 text-xs text-[#718096]">
+                <p className="mt-2 text-xs text-[var(--muted)]">
                   At least 6 characters, including one uppercase and one lowercase letter.
                 </p>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                <label className="mb-2 block text-sm font-semibold text-[var(--foreground)]">
                   Phone Number
                 </label>
                 <input
@@ -200,19 +200,20 @@ export default function RegisterPage() {
                   type="tel"
                   required
                   placeholder="+880 1XXXXXXXXX"
-                  className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 outline-none transition focus:border-[#3E7C8A]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)]"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                <label className="mb-2 block text-sm font-semibold text-[var(--foreground)]">
                   District
                 </label>
                 <select
                   name="district"
                   required
                   defaultValue=""
-                  className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 outline-none focus:border-[#3E7C8A]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-[var(--foreground)] outline-none focus:border-[var(--secondary)]"
+                  style={{ colorScheme: "light dark" }}
                 >
                   <option value="" disabled>
                     Select your district
@@ -227,7 +228,7 @@ export default function RegisterPage() {
 
               {accountType === "operator" && (
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#263448]">
+                  <label className="mb-2 block text-sm font-semibold text-[var(--foreground)]">
                     Farm / Group Name
                   </label>
                   <input
@@ -235,9 +236,9 @@ export default function RegisterPage() {
                     type="text"
                     required
                     placeholder="Enter your farm or farmer group name"
-                    className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 outline-none transition focus:border-[#3E7C8A]"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)]"
                   />
-                  <p className="mt-2 text-xs text-[#718096]">
+                  <p className="mt-2 text-xs text-[var(--muted)]">
                     Operator accounts require admin verification before posting harvest batches.
                   </p>
                 </div>
@@ -262,11 +263,11 @@ export default function RegisterPage() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-[#718096]">
+            <p className="mt-6 text-center text-sm text-[var(--muted)]">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-semibold text-[#3E7C8A] hover:underline"
+                className="font-semibold text-[var(--secondary)] hover:underline"
               >
                 Sign in
               </Link>
