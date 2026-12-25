@@ -59,23 +59,18 @@ export default function UserDashboardPage() {
           throw new Error("Authentication token not found.");
         }
 
-        const response = await fetch(
-          `${API_URL}/orders/my-stats`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-            signal: controller.signal,
-          }
-        );
+        const response = await fetch(`${API_URL}/orders/my-stats`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+          signal: controller.signal,
+        });
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(
-            result.message || "Failed to load dashboard."
-          );
+          throw new Error(result.message || "Failed to load dashboard.");
         }
 
         setStats({
@@ -88,9 +83,7 @@ export default function UserDashboardPage() {
         }
 
         const message =
-          err instanceof Error
-            ? err.message
-            : "Something went wrong.";
+          err instanceof Error ? err.message : "Something went wrong.";
 
         setError(message);
         toast.error(message);
@@ -111,7 +104,7 @@ export default function UserDashboardPage() {
       label: "Total Orders",
       value: stats.totalOrders,
       icon: ShoppingBasket,
-      iconColor: "text-[var(--primary)]",
+      iconColor: "text-[var(--secondary)]",
     },
     {
       label: "Active Orders",
@@ -152,7 +145,7 @@ export default function UserDashboardPage() {
           Buyer Workspace
         </p>
 
-        <h2 className="mt-2 text-3xl font-bold text-[var(--primary)]">
+        <h2 className="mt-2 text-3xl font-bold text-[var(--foreground)]">
           Welcome back, {session?.user?.name || "Buyer"}!
         </h2>
 
@@ -192,14 +185,11 @@ export default function UserDashboardPage() {
                 </p>
 
                 <div className="rounded-xl bg-[var(--surface-blue)] p-3">
-                  <Icon
-                    size={22}
-                    className={card.iconColor}
-                  />
+                  <Icon size={22} className={card.iconColor} />
                 </div>
               </div>
 
-              <p className="mt-5 text-3xl font-bold text-[var(--primary)]">
+              <p className="mt-5 text-3xl font-bold text-[var(--foreground)]">
                 {card.value}
               </p>
             </div>
@@ -214,7 +204,7 @@ export default function UserDashboardPage() {
           className="group flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
         >
           <div>
-            <div className="flex items-center gap-2 text-[var(--primary)]">
+            <div className="flex items-center gap-2 text-[var(--foreground)]">
               <ShoppingBasket size={21} />
               <h3 className="font-bold">My Orders</h3>
             </div>
@@ -232,7 +222,7 @@ export default function UserDashboardPage() {
           className="group flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
         >
           <div>
-            <div className="flex items-center gap-2 text-[var(--primary)]">
+            <div className="flex items-center gap-2 text-[var(--foreground)]">
               <Wallet size={21} />
               <h3 className="font-bold">Payment History</h3>
             </div>
@@ -249,7 +239,7 @@ export default function UserDashboardPage() {
       {/* Browse Harvests */}
       <Link
         href="/batches"
-        className="inline-flex items-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 font-semibold text-white transition hover:bg-[#294D70]"
+        className="inline-flex items-center gap-2 rounded-xl bg-[var(--secondary)] px-6 py-3 font-semibold text-[#111C29] transition hover:opacity-90"
       >
         <ShoppingBasket size={19} />
         Browse Harvests
