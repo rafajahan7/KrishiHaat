@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Sprout,
@@ -14,6 +15,7 @@ import {
   PackageSearch,
   ChevronLeft,
   ChevronRight,
+  X,
 } from "lucide-react";
 import PublicLayout from "@/components/shared/PublicLayout";
 import { API_URL } from "@/lib/api";
@@ -36,40 +38,73 @@ type Batch = {
   farmName: string;
 };
 
-type SortOption = "newest" | "oldest" | "price-low" | "price-high";
+type SortOption =
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "harvest-asc";
 
-export default function BatchesPage() {
+function BatchesContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Applied filters come from the URL.
+  const searchQuery = searchParams.get("search") || "";
+  const selectedCategory = searchParams.get("category") || "";
+  const selectedDistrict = searchParams.get("district") || "";
+  const sortBy = (searchParams.get("sort") || "newest") as SortOption;
+
+  // Draft values are edited locally and applied when the form is submitted.
+  const [search, setSearch] = useState(searchQuery);
+  const [category, setCategory] = useState(selectedCategory);
+  const [district, setDistrict] = useState(selectedDistrict);
+
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [currentPage, setCurrentPage] = useState(1);
 
+  const queryString = searchParams.toString();
+
+  // Keep the input fields synchronized with URL changes.
   useEffect(() => {
-    let cancelled = false;
+    setSearch(searchQuery);
+    setCategory(selectedCategory);
+    setDistrict(selectedDistrict);
+  }, [searchQuery, selectedCategory, selectedDistrict]);
+
+  // Fetch filtered and sorted batches from the backend.
+  useEffect(() => {
+    const controller = new AbortController();
 
     async function loadBatches() {
       try {
-        const response = await fetch(`${API_URL}/batches`);
+        setLoading(true);
+        setError("");
+
+        const endpoint = queryString
+          ? `${API_URL}/batches?${queryString}`
+          : `${API_URL}/batches`;
+
+        const response = await fetch(endpoint, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
         const result = await response.json();
 
         if (!response.ok) {
           throw new Error(result.message || "Failed to load harvests.");
         }
 
-        if (!cancelled) {
-          setBatches(result.data || []);
-        }
+        setBatches(result.data || []);
       } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Something went wrong."
-          );
+        if (err instanceof Error && err.name !== "AbortError") {
+          setError(err.message || "Something went wrong.");
+          setBatches([]);
         }
       } finally {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -78,75 +113,81 @@ export default function BatchesPage() {
     loadBatches();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, []);
+  }, [queryString]);
 
-  const categories = [
-    "All",
-    ...Array.from(
-      new Set(batches.map((batch) => batch.category).filter(Boolean))
-    ),
-  ];
+  // Reset pagination whenever the URL filters change.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [queryString]);
 
-  const filteredBatches = useMemo(() => {
-    const searchTerm = search.trim().toLowerCase();
+  const applyFilters = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-    const filtered = batches.filter((batch) => {
-      const matchesSearch =
-        batch.title.toLowerCase().includes(searchTerm) ||
-        batch.cropName.toLowerCase().includes(searchTerm) ||
-        batch.district.toLowerCase().includes(searchTerm) ||
-        (batch.farmName || "").toLowerCase().includes(searchTerm);
+    const params = new URLSearchParams();
 
-      const matchesCategory =
-        selectedCategory === "All" ||
-        batch.category === selectedCategory;
+    if (search.trim()) {
+      params.set("search", search.trim());
+    }
 
-      return matchesSearch && matchesCategory;
+    if (category.trim()) {
+      params.set("category", category.trim());
+    }
+
+    if (district.trim()) {
+      params.set("district", district.trim());
+    }
+
+    if (sortBy !== "newest") {
+      params.set("sort", sortBy);
+    }
+
+    const query = params.toString();
+
+    router.push(query ? `/batches?${query}` : "/batches", {
+      scroll: false,
     });
+  };
 
-    return [...filtered].sort((a, b) => {
-      switch (sortBy) {
-        case "oldest":
-          return (
-            new Date(a.harvestDate).getTime() -
-            new Date(b.harvestDate).getTime()
-          );
+  const handleSortChange = (value: SortOption) => {
+    const params = new URLSearchParams(queryString);
 
-        case "price-low":
-          return a.pricePerKg - b.pricePerKg;
+    if (value === "newest") {
+      params.delete("sort");
+    } else {
+      params.set("sort", value);
+    }
 
-        case "price-high":
-          return b.pricePerKg - a.pricePerKg;
+    const query = params.toString();
 
-        case "newest":
-        default:
-          return (
-            new Date(b.harvestDate).getTime() -
-            new Date(a.harvestDate).getTime()
-          );
-      }
+    router.push(query ? `/batches?${query}` : "/batches", {
+      scroll: false,
     });
-  }, [batches, search, selectedCategory, sortBy]);
+  };
 
-  const totalPages = Math.ceil(filteredBatches.length / ITEMS_PER_PAGE);
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("");
+    setDistrict("");
+    setCurrentPage(1);
 
-  const paginatedBatches = filteredBatches.slice(
+    router.push("/batches", { scroll: false });
+  };
+
+  const totalPages = Math.ceil(batches.length / ITEMS_PER_PAGE);
+
+  // Pagination only: filtering and sorting are handled by MongoDB.
+  const paginatedBatches = batches.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, selectedCategory, sortBy]);
-
-  const clearFilters = () => {
-    setSearch("");
-    setSelectedCategory("All");
-    setSortBy("newest");
-    setCurrentPage(1);
-  };
+  const hasActiveFilters =
+    Boolean(searchQuery) ||
+    Boolean(selectedCategory) ||
+    Boolean(selectedDistrict) ||
+    sortBy !== "newest";
 
   return (
     <PublicLayout>
@@ -204,13 +245,14 @@ export default function BatchesPage() {
             <p className="text-sm font-semibold text-[#536477]">
               {loading
                 ? "Loading harvests..."
-                : `${filteredBatches.length} harvests found`}
+                : `${batches.length} harvests found`}
             </p>
           </div>
 
-          <div className="mb-8 flex flex-col gap-4">
-            <div className="flex flex-col gap-4 lg:flex-row">
-              <div className="relative flex-1">
+          {/* Server-side search, filters and sorting */}
+          <form onSubmit={applyFilters} className="mb-8">
+            <div className="grid gap-4 lg:grid-cols-2">
+              <div className="relative">
                 <Search
                   size={19}
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
@@ -220,41 +262,61 @@ export default function BatchesPage() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search crops, harvests, districts or farms..."
+                  placeholder="Search by harvest title or crop name..."
                   className="w-full rounded-xl border border-[#DCE5E8] bg-white py-3.5 pl-12 pr-4 text-sm text-[#263448] outline-none transition focus:border-[#3E7C8A]"
                 />
               </div>
 
+              <input
+                type="text"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                placeholder="Filter by crop category (e.g. Fruit)"
+                className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3.5 text-sm text-[#263448] outline-none transition focus:border-[#3E7C8A]"
+              />
+
+              <input
+                type="text"
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                placeholder="Filter by district (e.g. Rajshahi)"
+                className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3.5 text-sm text-[#263448] outline-none transition focus:border-[#3E7C8A]"
+              />
+
               <select
                 value={sortBy}
                 onChange={(e) =>
-                  setSortBy(e.target.value as SortOption)
+                  handleSortChange(e.target.value as SortOption)
                 }
-                className="rounded-xl border border-[#DCE5E8] bg-white px-4 py-3.5 text-sm font-semibold text-[#263448] outline-none focus:border-[#3E7C8A]"
+                className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3.5 text-sm font-semibold text-[#263448] outline-none focus:border-[#3E7C8A]"
               >
-                <option value="newest">Harvest Date: Newest First</option>
-                <option value="oldest">Harvest Date: Oldest First</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
+                <option value="newest">Default: Newest Batches</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="harvest-asc">Harvest Date: Soonest</option>
               </select>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                    selectedCategory === category
-                      ? "bg-[#203B59] text-white"
-                      : "border border-[#DCE5E8] bg-white text-[#536477] hover:bg-[#E5EFF2]"
-                  }`}
-                >
-                  {category}
-                </button>
-              ))}
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button
+                type="submit"
+                className="flex items-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A]"
+              >
+                <Search size={17} />
+                Apply Filters
+              </button>
+
+              <button
+                type="button"
+                onClick={clearFilters}
+                disabled={!hasActiveFilters && !search && !category && !district}
+                className="flex items-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-5 py-3 text-sm font-semibold text-[#536477] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <X size={17} />
+                Clear Filters
+              </button>
             </div>
-          </div>
+          </form>
 
           {error && (
             <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
@@ -269,7 +331,7 @@ export default function BatchesPage() {
                 className="animate-spin text-[#3E7C8A]"
               />
             </div>
-          ) : !error && filteredBatches.length === 0 ? (
+          ) : !error && batches.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#DCE5E8] bg-white px-5 py-16 text-center">
               <PackageSearch
                 size={44}
@@ -281,7 +343,8 @@ export default function BatchesPage() {
               </h3>
 
               <p className="mt-2 text-sm text-[#718096]">
-                Try another search or category to discover available harvests.
+                Try another search or adjust your filters to discover available
+                harvests.
               </p>
 
               <button
@@ -292,168 +355,193 @@ export default function BatchesPage() {
               </button>
             </div>
           ) : (
-            <>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {paginatedBatches.map((batch) => {
-                  const isSoldOut = batch.availableKg <= 0;
+            !error && (
+              <>
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {paginatedBatches.map((batch) => {
+                    const isSoldOut = batch.availableKg <= 0;
 
-                  return (
-                    <article
-                      key={batch._id}
-                      className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5E8] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-                    >
-                      <div className="relative h-52 overflow-hidden bg-[#E5EFF2]">
-                        {batch.image ? (
-                          <img
-                            src={batch.image}
-                            alt={batch.cropName}
-                            className="h-full w-full object-cover transition duration-500 hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center">
-                            <Sprout
-                              size={48}
-                              className="text-[#3E7C8A]"
+                    return (
+                      <article
+                        key={batch._id}
+                        className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5E8] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                      >
+                        <div className="relative h-52 overflow-hidden bg-[#E5EFF2]">
+                          {batch.image ? (
+                            <img
+                              src={batch.image}
+                              alt={batch.cropName}
+                              className="h-full w-full object-cover transition duration-500 hover:scale-105"
                             />
-                          </div>
-                        )}
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <Sprout
+                                size={48}
+                                className="text-[#3E7C8A]"
+                              />
+                            </div>
+                          )}
 
-                        <span className="absolute left-3 top-3 rounded-full bg-[#F2BD55] px-3 py-1.5 text-xs font-bold text-[#203B59]">
-                          {batch.category}
-                        </span>
-
-                        {isSoldOut ? (
-                          <span className="absolute bottom-3 right-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white">
-                            Sold Out
+                          <span className="absolute left-3 top-3 rounded-full bg-[#F2BD55] px-3 py-1.5 text-xs font-bold text-[#203B59]">
+                            {batch.category}
                           </span>
-                        ) : (
-                          <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#203B59]">
-                            {batch.availableKg} kg available
-                          </span>
-                        )}
-                      </div>
 
-                      <div className="flex flex-1 flex-col p-5">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-[#3E7C8A]">
-                          {batch.cropName}
-                        </p>
-
-                        <h3 className="mt-2 font-serif text-xl font-bold text-[#203B59]">
-                          {batch.title}
-                        </h3>
-
-                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#718096]">
-                          {batch.description}
-                        </p>
-
-                        <div className="mt-5 space-y-3 border-t border-[#E5EFF2] pt-4 text-sm text-[#536477]">
-                          <div className="flex items-center gap-2">
-                            <MapPin size={16} className="text-[#3E7C8A]" />
-                            {batch.district}
-                            {batch.farmName && ` · ${batch.farmName}`}
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <CalendarDays
-                              size={16}
-                              className="text-[#3E7C8A]"
-                            />
-                            Harvest date: {batch.harvestDate}
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <Weight size={16} className="text-[#3E7C8A]" />
-                            Minimum order: {batch.minOrderKg} kg
-                          </div>
+                          {isSoldOut ? (
+                            <span className="absolute bottom-3 right-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white">
+                              Sold Out
+                            </span>
+                          ) : (
+                            <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#203B59]">
+                              {batch.availableKg} kg available
+                            </span>
+                          )}
                         </div>
 
-                        <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#E5EFF2] pt-5">
-                          <div>
-                            <p className="text-xs text-[#718096]">
-                              Price per kg
-                            </p>
+                        <div className="flex flex-1 flex-col p-5">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-[#3E7C8A]">
+                            {batch.cropName}
+                          </p>
 
-                            <p className="mt-1 text-2xl font-bold text-[#203B59]">
-                              ৳{batch.pricePerKg}
-                            </p>
+                          <h3 className="mt-2 font-serif text-xl font-bold text-[#203B59]">
+                            {batch.title}
+                          </h3>
+
+                          <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#718096]">
+                            {batch.description}
+                          </p>
+
+                          <div className="mt-5 space-y-3 border-t border-[#E5EFF2] pt-4 text-sm text-[#536477]">
+                            <div className="flex items-center gap-2">
+                              <MapPin
+                                size={16}
+                                className="text-[#3E7C8A]"
+                              />
+                              {batch.district}
+                              {batch.farmName && ` · ${batch.farmName}`}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <CalendarDays
+                                size={16}
+                                className="text-[#3E7C8A]"
+                              />
+                              Harvest date: {batch.harvestDate}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <Weight
+                                size={16}
+                                className="text-[#3E7C8A]"
+                              />
+                              Minimum order: {batch.minOrderKg} kg
+                            </div>
                           </div>
 
-                          <Link
-                            href={`/batches/${batch._id}`}
-                            className="flex items-center gap-2 rounded-xl bg-[#203B59] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A]"
-                          >
-                            View Harvest
-                            <ArrowRight size={16} />
-                          </Link>
+                          <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#E5EFF2] pt-5">
+                            <div>
+                              <p className="text-xs text-[#718096]">
+                                Price per kg
+                              </p>
+
+                              <p className="mt-1 text-2xl font-bold text-[#203B59]">
+                                ৳{batch.pricePerKg}
+                              </p>
+                            </div>
+
+                            <Link
+                              href={`/batches/${batch._id}`}
+                              className="flex items-center gap-2 rounded-xl bg-[#203B59] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A]"
+                            >
+                              View Harvest
+                              <ArrowRight size={16} />
+                            </Link>
+                          </div>
                         </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
-              {totalPages > 1 && (
-                <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    onClick={() =>
-                      setCurrentPage((page) => Math.max(1, page - 1))
-                    }
-                    disabled={currentPage === 1}
-                    className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <ChevronLeft size={17} />
-                    Previous
-                  </button>
-
-                  {Array.from(
-                    { length: totalPages },
-                    (_, index) => index + 1
-                  ).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`h-10 w-10 rounded-xl text-sm font-bold transition ${
-                        currentPage === page
-                          ? "bg-[#203B59] text-white"
-                          : "border border-[#DCE5E8] bg-white text-[#536477] hover:bg-[#E5EFF2]"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-
-                  <button
-                    onClick={() =>
-                      setCurrentPage((page) =>
-                        Math.min(totalPages, page + 1)
-                      )
-                    }
-                    disabled={currentPage === totalPages}
-                    className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Next
-                    <ChevronRight size={17} />
-                  </button>
+                      </article>
+                    );
+                  })}
                 </div>
-              )}
 
-              <p className="mt-4 text-center text-xs text-[#718096]">
-                Showing{" "}
-                {filteredBatches.length === 0
-                  ? 0
-                  : (currentPage - 1) * ITEMS_PER_PAGE + 1}
-                {" – "}
-                {Math.min(
-                  currentPage * ITEMS_PER_PAGE,
-                  filteredBatches.length
+                {totalPages > 1 && (
+                  <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      onClick={() =>
+                        setCurrentPage((page) => Math.max(1, page - 1))
+                      }
+                      disabled={currentPage === 1}
+                      className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft size={17} />
+                      Previous
+                    </button>
+
+                    {Array.from(
+                      { length: totalPages },
+                      (_, index) => index + 1
+                    ).map((page) => (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(page)}
+                        className={`h-10 w-10 rounded-xl text-sm font-bold transition ${
+                          currentPage === page
+                            ? "bg-[#203B59] text-white"
+                            : "border border-[#DCE5E8] bg-white text-[#536477] hover:bg-[#E5EFF2]"
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    ))}
+
+                    <button
+                      onClick={() =>
+                        setCurrentPage((page) =>
+                          Math.min(totalPages, page + 1)
+                        )
+                      }
+                      disabled={currentPage === totalPages}
+                      className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                      <ChevronRight size={17} />
+                    </button>
+                  </div>
                 )}
-                {" of "}
-                {filteredBatches.length} harvests
-              </p>
-            </>
+
+                <p className="mt-4 text-center text-xs text-[#718096]">
+                  Showing{" "}
+                  {(currentPage - 1) * ITEMS_PER_PAGE + 1}
+                  {" – "}
+                  {Math.min(
+                    currentPage * ITEMS_PER_PAGE,
+                    batches.length
+                  )}
+                  {" of "}
+                  {batches.length} harvests
+                </p>
+              </>
+            )
           )}
         </section>
       </main>
     </PublicLayout>
+  );
+}
+
+export default function BatchesPage() {
+  return (
+    <Suspense
+      fallback={
+        <PublicLayout>
+          <div className="flex min-h-screen items-center justify-center bg-[#F3F6F5]">
+            <Loader2
+              size={34}
+              className="animate-spin text-[#3E7C8A]"
+            />
+          </div>
+        </PublicLayout>
+      }
+    >
+      <BatchesContent />
+    </Suspense>
   );
 }
