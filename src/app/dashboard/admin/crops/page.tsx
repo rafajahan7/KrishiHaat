@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -236,21 +237,27 @@ export default function AdminCropsPage() {
     }
   }
 
+  const inputClass =
+    "w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)] focus:ring-2 focus:ring-[var(--secondary)]/15";
+
+  const labelClass =
+    "mb-2 block text-sm font-semibold text-[var(--foreground)]";
+
   return (
     <div className="space-y-8">
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3E7C8A]">
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--secondary)]">
             <Sprout size={17} />
             CROP MASTER
           </div>
 
-          <h1 className="font-serif text-3xl font-bold text-[#203B59] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
             Manage Crops
           </h1>
 
-          <p className="mt-2 text-sm text-[#718096]">
+          <p className="mt-2 text-sm text-[var(--muted)]">
             Add, update, and manage the crops available on KrishiHaat.
           </p>
         </div>
@@ -258,7 +265,7 @@ export default function AdminCropsPage() {
         <button
           onClick={loadCrops}
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
         >
           <RefreshCw
             size={16}
@@ -270,27 +277,27 @@ export default function AdminCropsPage() {
 
       {/* Feedback Messages */}
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
           <AlertCircle size={17} className="mt-0.5 shrink-0" />
           {error}
         </div>
       )}
 
       {message && (
-        <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="rounded-xl border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">
           {message}
         </div>
       )}
 
       {/* Add / Edit Form */}
-      <section className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm sm:p-7">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl font-bold text-[#203B59]">
+            <h2 className="font-serif text-2xl font-bold text-[var(--foreground)]">
               {editingId ? "Edit Crop" : "Add New Crop"}
             </h2>
 
-            <p className="mt-1 text-sm text-[#718096]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               {editingId
                 ? "Update the selected crop information."
                 : "Add a crop to the KrishiHaat crop catalog."}
@@ -300,7 +307,7 @@ export default function AdminCropsPage() {
           {editingId && (
             <button
               onClick={cancelEditing}
-              className="rounded-lg p-2 text-[#718096] transition hover:bg-[#E5EFF2]"
+              className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-[var(--surface-secondary)]"
               aria-label="Cancel editing"
             >
               <X size={20} />
@@ -311,9 +318,7 @@ export default function AdminCropsPage() {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
-                Crop Name
-              </label>
+              <label className={labelClass}>Crop Name</label>
 
               <input
                 name="name"
@@ -321,21 +326,19 @@ export default function AdminCropsPage() {
                 onChange={handleChange}
                 placeholder="e.g. Himsagar Mango"
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
-                Category
-              </label>
+              <label className={labelClass}>Category</label>
 
               <select
                 name="category"
                 value={form.category}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               >
                 <option>Fruit</option>
                 <option>Vegetable</option>
@@ -346,9 +349,7 @@ export default function AdminCropsPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
-                Harvest Season
-              </label>
+              <label className={labelClass}>Harvest Season</label>
 
               <input
                 name="season"
@@ -356,14 +357,12 @@ export default function AdminCropsPage() {
                 onChange={handleChange}
                 placeholder="e.g. May - July"
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
-                Image URL
-              </label>
+              <label className={labelClass}>Image URL</label>
 
               <input
                 name="image"
@@ -371,15 +370,13 @@ export default function AdminCropsPage() {
                 value={form.image}
                 onChange={handleChange}
                 placeholder="https://example.com/image.jpg"
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#263448]">
-              Description
-            </label>
+            <label className={labelClass}>Description</label>
 
             <textarea
               name="description"
@@ -388,7 +385,7 @@ export default function AdminCropsPage() {
               placeholder="Write a short description of this crop..."
               rows={3}
               required
-              className="w-full resize-none rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+              className={`${inputClass} resize-none`}
             />
           </div>
 
@@ -396,7 +393,7 @@ export default function AdminCropsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A] disabled:opacity-60"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[var(--secondary)] px-6 py-3 text-sm font-semibold text-[#111C29] transition hover:opacity-90 disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 size={17} className="animate-spin" />
@@ -417,7 +414,7 @@ export default function AdminCropsPage() {
               <button
                 type="button"
                 onClick={cancelEditing}
-                className="rounded-xl border border-[#DCE5E8] px-5 py-3 text-sm font-semibold text-[#203B59] hover:bg-[#E5EFF2]"
+                className="rounded-xl border border-[var(--border)] px-5 py-3 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)]"
               >
                 Cancel
               </button>
@@ -429,11 +426,11 @@ export default function AdminCropsPage() {
       {/* Crop Catalog */}
       <section>
         <div className="mb-5">
-          <h2 className="font-serif text-2xl font-bold text-[#203B59]">
+          <h2 className="font-serif text-2xl font-bold text-[var(--foreground)]">
             Crop Catalog
           </h2>
 
-          <p className="mt-1 text-sm text-[#718096]">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             {crops.length} crop{crops.length !== 1 ? "s" : ""} registered
           </p>
         </div>
@@ -441,22 +438,22 @@ export default function AdminCropsPage() {
         {loading ? (
           <div className="flex min-h-48 items-center justify-center">
             <Loader2
-              className="animate-spin text-[#3E7C8A]"
+              className="animate-spin text-[var(--secondary)]"
               size={30}
             />
           </div>
         ) : crops.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#DCE5E8] bg-white py-16 text-center">
+          <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] py-16 text-center">
             <Sprout
-              className="mx-auto mb-3 text-[#3E7C8A]"
+              className="mx-auto mb-3 text-[var(--secondary)]"
               size={35}
             />
 
-            <p className="font-semibold text-[#203B59]">
+            <p className="font-semibold text-[var(--foreground)]">
               No crops found
             </p>
 
-            <p className="mt-1 text-sm text-[#718096]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Add your first crop using the form above.
             </p>
           </div>
@@ -465,9 +462,9 @@ export default function AdminCropsPage() {
             {crops.map((crop) => (
               <article
                 key={crop._id}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5E8] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
               >
-                <div className="relative h-44 bg-[#E5EFF2]">
+                <div className="relative h-44 bg-[var(--surface-blue)]">
                   {crop.image ? (
                     <img
                       src={crop.image}
@@ -478,7 +475,7 @@ export default function AdminCropsPage() {
                     <div className="flex h-full items-center justify-center">
                       <Sprout
                         size={42}
-                        className="text-[#3E7C8A]"
+                        className="text-[var(--secondary)]"
                       />
                     </div>
                   )}
@@ -486,8 +483,8 @@ export default function AdminCropsPage() {
                   <span
                     className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-semibold ${
                       crop.isActive
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-600"
+                        ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
+                        : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
                     }`}
                   >
                     {crop.isActive ? "Active" : "Inactive"}
@@ -496,27 +493,27 @@ export default function AdminCropsPage() {
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#E5EFF2] px-3 py-1 text-xs font-semibold text-[#3E7C8A]">
+                    <span className="rounded-full bg-[var(--surface-blue)] px-3 py-1 text-xs font-semibold text-[var(--secondary)]">
                       {crop.category}
                     </span>
 
-                    <span className="text-xs text-[#718096]">
+                    <span className="text-xs text-[var(--muted)]">
                       {crop.season}
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-xl font-bold text-[#203B59]">
+                  <h3 className="font-serif text-xl font-bold text-[var(--foreground)]">
                     {crop.name}
                   </h3>
 
-                  <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[#718096]">
+                  <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[var(--muted)]">
                     {crop.description}
                   </p>
 
-                  <div className="mt-5 flex gap-2 border-t border-[#E5EFF2] pt-4">
+                  <div className="mt-5 flex gap-2 border-t border-[var(--border)] pt-4">
                     <button
                       onClick={() => startEditing(crop)}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#E5EFF2] px-3 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#D5E4E8]"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--surface-blue)] px-3 py-2.5 text-sm font-semibold text-[var(--foreground)] transition hover:opacity-80"
                     >
                       <Pencil size={15} />
                       Edit
@@ -527,8 +524,8 @@ export default function AdminCropsPage() {
                       disabled={updatingId === crop._id}
                       className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         crop.isActive
-                          ? "bg-red-50 text-red-600 hover:bg-red-100"
-                          : "bg-green-50 text-green-700 hover:bg-green-100"
+                          ? "bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950"
+                          : "bg-green-50 text-green-700 hover:bg-green-100 dark:bg-green-950/40 dark:text-green-300 dark:hover:bg-green-950"
                       }`}
                     >
                       {updatingId === crop._id ? (
@@ -550,7 +547,7 @@ export default function AdminCropsPage() {
       {/* Status Confirmation Modal */}
       {selectedCrop && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => {
             if (!updatingId) setSelectedCrop(null);
           }}
@@ -559,18 +556,18 @@ export default function AdminCropsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="crop-confirmation-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E5EFF2]">
-                <Power size={23} className="text-[#3E7C8A]" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-blue)]">
+                <Power size={23} className="text-[var(--secondary)]" />
               </div>
 
               <button
                 onClick={() => setSelectedCrop(null)}
                 disabled={!!updatingId}
-                className="rounded-lg p-2 text-[#718096] transition hover:bg-[#E5EFF2] disabled:opacity-50"
+                className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
                 aria-label="Close confirmation"
               >
                 <X size={20} />
@@ -579,14 +576,14 @@ export default function AdminCropsPage() {
 
             <h3
               id="crop-confirmation-title"
-              className="font-serif text-xl font-bold text-[#203B59]"
+              className="font-serif text-xl font-bold text-[var(--foreground)]"
             >
               {selectedCrop.isActive ? "Deactivate Crop?" : "Activate Crop?"}
             </h3>
 
-            <p className="mt-2 text-sm leading-6 text-[#718096]">
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
               Are you sure you want to{" "}
-              <span className="font-semibold text-[#203B59]">
+              <span className="font-semibold text-[var(--foreground)]">
                 {selectedCrop.isActive ? "deactivate" : "activate"}{" "}
                 {selectedCrop.name}
               </span>
@@ -600,7 +597,7 @@ export default function AdminCropsPage() {
               <button
                 onClick={() => setSelectedCrop(null)}
                 disabled={!!updatingId}
-                className="rounded-xl border border-[#DCE5E8] px-5 py-3 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:opacity-50"
+                className="rounded-xl border border-[var(--border)] px-5 py-3 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -608,7 +605,7 @@ export default function AdminCropsPage() {
               <button
                 onClick={confirmStatusChange}
                 disabled={!!updatingId}
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A] disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-xl bg-[var(--secondary)] px-5 py-3 text-sm font-semibold text-[#111C29] transition hover:opacity-90 disabled:opacity-60"
               >
                 {updatingId ? (
                   <Loader2 size={16} className="animate-spin" />

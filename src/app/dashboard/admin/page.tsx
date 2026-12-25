@@ -199,8 +199,8 @@ export default function AdminDashboardPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <RefreshCw className="h-8 w-8 animate-spin text-[#3E7C8A]" />
-          <p className="text-sm text-[#263448]/60">
+          <RefreshCw className="h-8 w-8 animate-spin text-[var(--secondary)]" />
+          <p className="text-sm text-[var(--muted)]">
             Loading admin dashboard...
           </p>
         </div>
@@ -210,26 +210,26 @@ export default function AdminDashboardPage() {
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
+      <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <AlertCircle className="h-6 w-6 shrink-0 text-red-500" />
 
             <div>
-              <h2 className="font-semibold text-red-800">
+              <h2 className="font-semibold text-red-700 dark:text-red-300">
                 Unable to load dashboard
               </h2>
 
-              <p className="mt-1 text-sm text-red-700">{error}</p>
+              <p className="mt-1 text-sm text-red-600 dark:text-red-200">
+                {error}
+              </p>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={() =>
-              setRefreshKey((previous) => previous + 1)
-            }
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#203B59] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3E7C8A]"
+            onClick={() => setRefreshKey((previous) => previous + 1)}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--secondary)] px-5 py-2.5 text-sm font-semibold text-[#111C29] transition hover:opacity-90"
           >
             <RefreshCw size={16} />
             Retry
@@ -243,15 +243,15 @@ export default function AdminDashboardPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <p className="text-sm font-medium uppercase tracking-[0.18em] text-[#3E7C8A]">
+        <p className="text-sm font-medium uppercase tracking-[0.18em] text-[var(--secondary)]">
           Administration
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
+        <h1 className="mt-2 text-3xl font-bold text-[var(--foreground)]">
           Admin Dashboard
         </h1>
 
-        <p className="mt-2 text-sm text-[#263448]/65">
+        <p className="mt-2 text-sm text-[var(--muted)]">
           Monitor your marketplace, manage users, and track platform activity.
         </p>
       </div>
@@ -259,21 +259,21 @@ export default function AdminDashboardPage() {
       {/* Pending Operator Notice */}
       {stats.pendingOperators > 0 && (
         <div className="flex items-start gap-4 rounded-2xl border border-[#F2BD55]/50 bg-[#F2BD55]/10 p-5">
-          <Clock className="mt-1 h-6 w-6 shrink-0 text-[#A87816]" />
+          <Clock className="mt-1 h-6 w-6 shrink-0 text-[#C18A20] dark:text-[#F2BD55]" />
 
           <div>
-            <h2 className="font-semibold text-[#203B59]">
+            <h2 className="font-semibold text-[var(--foreground)]">
               Operator verification required
             </h2>
 
-            <p className="mt-1 text-sm text-[#263448]/70">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               You have {stats.pendingOperators} operator
               {stats.pendingOperators !== 1 ? "s" : ""} waiting for verification.
             </p>
 
             <a
               href="/dashboard/admin/users"
-              className="mt-3 inline-block text-sm font-semibold text-[#203B59] underline underline-offset-4"
+              className="mt-3 inline-block text-sm font-semibold text-[var(--secondary)] underline underline-offset-4"
             >
               Review operators
             </a>
@@ -289,23 +289,23 @@ export default function AdminDashboardPage() {
           return (
             <div
               key={card.title}
-              className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-colors duration-200"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-[#263448]/65">
+                <p className="text-sm font-medium text-[var(--muted)]">
                   {card.title}
                 </p>
 
-                <div className="rounded-xl bg-[#E5EFF2] p-3">
-                  <Icon className="h-5 w-5 text-[#203B59]" />
+                <div className="rounded-xl bg-[var(--surface-blue)] p-3">
+                  <Icon className="h-5 w-5 text-[var(--secondary)]" />
                 </div>
               </div>
 
-              <h2 className="mt-5 text-2xl font-bold text-[#203B59]">
+              <h2 className="mt-5 text-2xl font-bold text-[var(--foreground)]">
                 {card.value}
               </h2>
 
-              <p className="mt-2 text-xs text-[#263448]/55">
+              <p className="mt-2 text-xs text-[var(--muted)]">
                 {card.description}
               </p>
             </div>
@@ -314,41 +314,41 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Monthly Revenue Chart */}
-      <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-colors duration-200">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="rounded-xl bg-[#E5EFF2] p-2">
-                <BarChart3 className="h-5 w-5 text-[#203B59]" />
+              <div className="rounded-xl bg-[var(--surface-blue)] p-2">
+                <BarChart3 className="h-5 w-5 text-[var(--secondary)]" />
               </div>
 
-              <h2 className="text-lg font-bold text-[#203B59]">
+              <h2 className="text-lg font-bold text-[var(--foreground)]">
                 Monthly Revenue
               </h2>
             </div>
 
-            <p className="mt-2 text-sm text-[#263448]/60">
+            <p className="mt-2 text-sm text-[var(--muted)]">
               Revenue generated from successfully validated payments.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl bg-[#E5EFF2]/70 px-4 py-2">
-            <TrendingUp className="h-4 w-4 text-[#3E7C8A]" />
-            <span className="text-sm font-semibold text-[#203B59]">
+          <div className="flex items-center gap-2 rounded-xl bg-[var(--surface-blue)] px-4 py-2">
+            <TrendingUp className="h-4 w-4 text-[var(--secondary)]" />
+            <span className="text-sm font-semibold text-[var(--foreground)]">
               {chartData.length} months
             </span>
           </div>
         </div>
 
         {chartData.length === 0 ? (
-          <div className="mt-8 flex min-h-[220px] flex-col items-center justify-center rounded-xl bg-[#F3F6F5] px-4 text-center">
-            <BarChart3 className="h-10 w-10 text-[#3E7C8A]/50" />
+          <div className="mt-8 flex min-h-[220px] flex-col items-center justify-center rounded-xl bg-[var(--surface-secondary)] px-4 text-center">
+            <BarChart3 className="h-10 w-10 text-[var(--secondary)] opacity-60" />
 
-            <p className="mt-3 font-semibold text-[#203B59]">
+            <p className="mt-3 font-semibold text-[var(--foreground)]">
               No revenue data available yet
             </p>
 
-            <p className="mt-1 text-sm text-[#263448]/60">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Monthly revenue will appear here after successful payments.
             </p>
           </div>
@@ -372,27 +372,25 @@ export default function AdminDashboardPage() {
                     className="space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#203B59]">
+                      <span className="text-sm font-semibold text-[var(--foreground)]">
                         {formatMonth(item.year, item.month)}
                       </span>
 
                       <div className="text-right">
-                        <span className="text-sm font-bold text-[#203B59]">
+                        <span className="text-sm font-bold text-[var(--foreground)]">
                           {formatCurrency(revenue)}
                         </span>
 
-                        <span className="ml-2 text-xs text-[#263448]/50">
+                        <span className="ml-2 text-xs text-[var(--muted)]">
                           ({item.payments} payments)
                         </span>
                       </div>
                     </div>
 
-                    <div className="h-4 overflow-hidden rounded-full bg-[#E5EFF2]">
+                    <div className="h-4 overflow-hidden rounded-full bg-[var(--surface-blue)]">
                       <div
-                        className="h-full rounded-full bg-[#3E7C8A] transition-all duration-700"
-                        style={{
-                          width: `${barWidth}%`,
-                        }}
+                        className="h-full rounded-full bg-[var(--secondary)] transition-all duration-700"
+                        style={{ width: `${barWidth}%` }}
                       />
                     </div>
                   </div>
@@ -400,12 +398,12 @@ export default function AdminDashboardPage() {
               })}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5EFF2] pt-5">
-              <span className="text-sm text-[#263448]/60">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
+              <span className="text-sm text-[var(--muted)]">
                 Total successful payment revenue
               </span>
 
-              <span className="text-lg font-bold text-[#203B59]">
+              <span className="text-lg font-bold text-[var(--foreground)]">
                 {formatCurrency(stats.totalRevenue)}
               </span>
             </div>
@@ -415,104 +413,91 @@ export default function AdminDashboardPage() {
 
       {/* Marketplace and Order Overview */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-[#203B59]">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-[var(--foreground)]">
             Marketplace Overview
           </h2>
 
           <div className="mt-6 space-y-5">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm text-[#263448]/70">
+              <span className="flex items-center gap-2 text-sm text-[var(--muted)]">
                 <Sprout className="h-4 w-4" />
                 Open Batches
               </span>
 
-              <span className="font-semibold text-[#203B59]">
+              <span className="font-semibold text-[var(--foreground)]">
                 {stats.openBatches}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm text-[#263448]/70">
+              <span className="flex items-center gap-2 text-sm text-[var(--muted)]">
                 <Truck className="h-4 w-4" />
                 Dispatched Batches
               </span>
 
-              <span className="font-semibold text-[#203B59]">
+              <span className="font-semibold text-[var(--foreground)]">
                 {stats.dispatchedBatches}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm text-[#263448]/70">
+              <span className="flex items-center gap-2 text-sm text-[var(--muted)]">
                 <CheckCircle2 className="h-4 w-4" />
                 Delivered Batches
               </span>
 
-              <span className="font-semibold text-[#203B59]">
+              <span className="font-semibold text-[var(--foreground)]">
                 {stats.deliveredBatches}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm text-[#263448]/70">
+              <span className="flex items-center gap-2 text-sm text-[var(--muted)]">
                 <AlertCircle className="h-4 w-4" />
                 Cancelled Batches
               </span>
 
-              <span className="font-semibold text-[#203B59]">
+              <span className="font-semibold text-[var(--foreground)]">
                 {stats.cancelledBatches}
               </span>
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-[#203B59]">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-[var(--foreground)]">
             Order Overview
           </h2>
 
           <div className="mt-6 grid grid-cols-2 gap-4">
-            <div className="rounded-xl bg-[#E5EFF2]/70 p-4">
-              <p className="text-sm text-[#263448]/65">Total Orders</p>
+            {[
+              { label: "Total Orders", value: stats.totalOrders },
+              { label: "Paid Orders", value: stats.paidOrders },
+              { label: "Pending Orders", value: stats.pendingOrders },
+              {
+                label: "Successful Payments",
+                value: stats.successfulPayments,
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl bg-[var(--surface-blue)] p-4"
+              >
+                <p className="text-sm text-[var(--muted)]">{item.label}</p>
 
-              <p className="mt-2 text-2xl font-bold text-[#203B59]">
-                {stats.totalOrders}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-[#E5EFF2]/70 p-4">
-              <p className="text-sm text-[#263448]/65">Paid Orders</p>
-
-              <p className="mt-2 text-2xl font-bold text-[#203B59]">
-                {stats.paidOrders}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-[#E5EFF2]/70 p-4">
-              <p className="text-sm text-[#263448]/65">Pending Orders</p>
-
-              <p className="mt-2 text-2xl font-bold text-[#203B59]">
-                {stats.pendingOrders}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-[#E5EFF2]/70 p-4">
-              <p className="text-sm text-[#263448]/65">
-                Successful Payments
-              </p>
-
-              <p className="mt-2 text-2xl font-bold text-[#203B59]">
-                {stats.successfulPayments}
-              </p>
-            </div>
+                <p className="mt-2 text-2xl font-bold text-[var(--foreground)]">
+                  {item.value}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
       </div>
 
       {/* Quick Management */}
       <section>
-        <h2 className="text-lg font-bold text-[#203B59]">
+        <h2 className="text-lg font-bold text-[var(--foreground)]">
           Quick Management
         </h2>
 
@@ -549,15 +534,15 @@ export default function AdminDashboardPage() {
               <a
                 key={action.title}
                 href={action.href}
-                className="rounded-2xl border border-[#E5EFF2] bg-white p-5 transition hover:-translate-y-1 hover:shadow-md"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:-translate-y-1 hover:shadow-md"
               >
-                <Icon className="h-6 w-6 text-[#3E7C8A]" />
+                <Icon className="h-6 w-6 text-[var(--secondary)]" />
 
-                <h3 className="mt-4 font-semibold text-[#203B59]">
+                <h3 className="mt-4 font-semibold text-[var(--foreground)]">
                   {action.title}
                 </h3>
 
-                <p className="mt-2 text-sm text-[#263448]/60">
+                <p className="mt-2 text-sm text-[var(--muted)]">
                   {action.description}
                 </p>
               </a>
