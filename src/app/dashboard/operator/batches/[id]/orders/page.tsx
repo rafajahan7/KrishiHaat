@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -55,19 +56,22 @@ interface Stats {
 }
 
 const statusStyles: Record<string, string> = {
-  pending: "bg-amber-50 text-amber-700",
-  confirmed: "bg-emerald-50 text-emerald-700",
-  dispatched: "bg-blue-50 text-blue-700",
-  delivered: "bg-purple-50 text-purple-700",
-  failed: "bg-red-50 text-red-700",
-  cancelled: "bg-red-50 text-red-700",
+  pending: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  confirmed: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  dispatched: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  delivered: "bg-purple-500/10 text-purple-700 dark:text-purple-300",
+  failed: "bg-red-500/10 text-red-700 dark:text-red-300",
+  cancelled: "bg-red-500/10 text-red-700 dark:text-red-300",
 };
 
 const paymentStyles: Record<string, string> = {
-  paid: "bg-emerald-50 text-emerald-700",
-  unpaid: "bg-amber-50 text-amber-700",
-  refund_pending: "bg-orange-50 text-orange-700",
+  paid: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  unpaid: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  refund_pending: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
 };
+
+const surfaceClass =
+  "rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm";
 
 export default function OperatorBatchOrdersPage() {
   const { data: session, isPending } = authClient.useSession();
@@ -110,9 +114,7 @@ export default function OperatorBatchOrdersPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Failed to load batch orders."
-        );
+        throw new Error(result.message || "Failed to load batch orders.");
       }
 
       setBatch(result.batch);
@@ -168,7 +170,7 @@ export default function OperatorBatchOrdersPage() {
   if (isPending || loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--secondary)]" />
       </div>
     );
   }
@@ -176,10 +178,12 @@ export default function OperatorBatchOrdersPage() {
   if (!session) {
     return (
       <div className="py-20 text-center">
-        <p className="text-[#64748B]">Please log in to continue.</p>
+        <p className="text-[var(--muted)]">
+          Please log in to continue.
+        </p>
         <Link
           href="/login"
-          className="mt-4 inline-block font-semibold text-[#3E7C8A]"
+          className="mt-4 inline-block font-semibold text-[var(--secondary)]"
         >
           Go to Login
         </Link>
@@ -197,22 +201,22 @@ export default function OperatorBatchOrdersPage() {
       <div>
         <Link
           href="/dashboard/operator/my-batches"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#3E7C8A] transition hover:text-[#203B59]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--secondary)] transition hover:opacity-75"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to My Batches
         </Link>
 
         <div className="mt-5">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#3E7C8A]">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--secondary)]">
             Operator Workspace
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
+          <h1 className="mt-2 text-3xl font-bold text-[var(--foreground)]">
             Batch Orders
           </h1>
 
-          <p className="mt-2 text-sm text-[#64748B]">
+          <p className="mt-2 text-sm text-[var(--muted)]">
             Manage and review buyer orders for your harvest.
           </p>
         </div>
@@ -220,7 +224,7 @@ export default function OperatorBatchOrdersPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-300">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-5 w-5 shrink-0" />
             {error}
@@ -239,18 +243,18 @@ export default function OperatorBatchOrdersPage() {
       {batch && (
         <>
           {/* Batch Information */}
-          <div className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm">
+          <div className={`${surfaceClass} p-6`}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--secondary)]">
                   Selected Harvest
                 </p>
 
-                <h2 className="mt-2 text-xl font-bold text-[#203B59]">
+                <h2 className="mt-2 text-xl font-bold text-[var(--foreground)]">
                   {batch.title}
                 </h2>
 
-                <p className="mt-1 text-sm text-[#64748B]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   {batch.cropName}
                 </p>
               </div>
@@ -258,26 +262,28 @@ export default function OperatorBatchOrdersPage() {
               <span
                 className={`w-fit rounded-full px-4 py-2 text-xs font-bold capitalize ${
                   statusStyles[batch.status] ||
-                  "bg-gray-100 text-gray-700"
+                  "bg-gray-500/10 text-gray-600 dark:text-gray-300"
                 }`}
               >
                 {batch.status}
               </span>
             </div>
 
-            <div className="mt-5 grid gap-4 border-t border-[#E5EFF2] pt-5 sm:grid-cols-2">
+            <div className="mt-5 grid gap-4 border-t border-[var(--border)] pt-5 sm:grid-cols-2">
               <div>
-                <p className="text-xs text-[#94A3B8]">Total Quantity</p>
-                <p className="mt-1 font-bold text-[#203B59]">
+                <p className="text-xs text-[var(--muted)]">
+                  Total Quantity
+                </p>
+                <p className="mt-1 font-bold text-[var(--foreground)]">
                   {Number(batch.totalKg || 0).toLocaleString("en-BD")} kg
                 </p>
               </div>
 
               <div>
-                <p className="text-xs text-[#94A3B8]">
+                <p className="text-xs text-[var(--muted)]">
                   Available Quantity
                 </p>
-                <p className="mt-1 font-bold text-[#203B59]">
+                <p className="mt-1 font-bold text-[var(--foreground)]">
                   {Number(batch.availableKg || 0).toLocaleString("en-BD")} kg
                 </p>
               </div>
@@ -318,19 +324,19 @@ export default function OperatorBatchOrdersPage() {
               return (
                 <div
                   key={item.label}
-                  className="rounded-2xl border border-[#E5EFF2] bg-white p-5 shadow-sm"
+                  className={`${surfaceClass} p-5`}
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-[#64748B]">
+                    <p className="text-sm font-medium text-[var(--muted)]">
                       {item.label}
                     </p>
 
-                    <div className="rounded-xl bg-[#E5EFF2] p-2.5">
-                      <Icon className="h-5 w-5 text-[#3E7C8A]" />
+                    <div className="rounded-xl bg-[var(--surface-blue)] p-2.5">
+                      <Icon className="h-5 w-5 text-[var(--secondary)]" />
                     </div>
                   </div>
 
-                  <p className="mt-4 text-2xl font-bold text-[#203B59]">
+                  <p className="mt-4 text-2xl font-bold text-[var(--foreground)]">
                     {item.value}
                   </p>
                 </div>
@@ -342,11 +348,11 @@ export default function OperatorBatchOrdersPage() {
           <div>
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-xl font-bold text-[#203B59]">
+                <h2 className="text-xl font-bold text-[var(--foreground)]">
                   Buyer Orders
                 </h2>
 
-                <p className="mt-1 text-sm text-[#64748B]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   {orders.length} order{orders.length !== 1 ? "s" : ""} found
                   for this batch.
                 </p>
@@ -354,7 +360,7 @@ export default function OperatorBatchOrdersPage() {
 
               <button
                 onClick={fetchOrders}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)]"
               >
                 <RefreshCw className="h-4 w-4" />
                 Refresh Orders
@@ -362,17 +368,17 @@ export default function OperatorBatchOrdersPage() {
             </div>
 
             {orders.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#C9DADD] bg-white px-6 py-16 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E5EFF2]">
-                  <ShoppingBasket className="h-8 w-8 text-[#3E7C8A]" />
+              <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--surface-blue)]">
+                  <ShoppingBasket className="h-8 w-8 text-[var(--secondary)]" />
                 </div>
 
-                <h3 className="mt-5 text-xl font-bold text-[#203B59]">
+                <h3 className="mt-5 text-xl font-bold text-[var(--foreground)]">
                   No Orders Yet
                 </h3>
 
-                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#64748B]">
-                  Buyers' orders for this harvest batch will appear here.
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
+                  Buyers&apos; orders for this harvest batch will appear here.
                 </p>
               </div>
             ) : (
@@ -380,20 +386,20 @@ export default function OperatorBatchOrdersPage() {
                 {orders.map((order) => (
                   <article
                     key={order._id}
-                    className="rounded-2xl border border-[#E5EFF2] bg-white p-5 shadow-sm sm:p-6"
+                    className={`${surfaceClass} p-5 sm:p-6`}
                   >
                     {/* Order Header */}
-                    <div className="flex flex-col gap-4 border-b border-[#E5EFF2] pb-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
                           Order Reference
                         </p>
 
-                        <p className="mt-1 break-all text-sm font-bold text-[#203B59]">
+                        <p className="mt-1 break-all text-sm font-bold text-[var(--foreground)]">
                           {order.tranId || order._id}
                         </p>
 
-                        <p className="mt-1 text-xs text-[#94A3B8]">
+                        <p className="mt-1 text-xs text-[var(--muted)]">
                           {formatDate(order.createdAt)}
                         </p>
                       </div>
@@ -402,7 +408,7 @@ export default function OperatorBatchOrdersPage() {
                         <span
                           className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize ${
                             statusStyles[order.status] ||
-                            "bg-gray-100 text-gray-700"
+                            "bg-gray-500/10 text-gray-600 dark:text-gray-300"
                           }`}
                         >
                           {order.status}
@@ -411,7 +417,7 @@ export default function OperatorBatchOrdersPage() {
                         <span
                           className={`rounded-full px-3 py-1.5 text-xs font-bold ${
                             paymentStyles[order.paymentStatus] ||
-                            "bg-gray-100 text-gray-700"
+                            "bg-gray-500/10 text-gray-600 dark:text-gray-300"
                           }`}
                         >
                           {order.paymentStatus === "refund_pending"
@@ -424,36 +430,36 @@ export default function OperatorBatchOrdersPage() {
                     {/* Buyer and Delivery Information */}
                     <div className="mt-5 grid gap-6 md:grid-cols-2">
                       <div>
-                        <h3 className="mb-3 text-sm font-bold text-[#203B59]">
+                        <h3 className="mb-3 text-sm font-bold text-[var(--foreground)]">
                           Buyer Information
                         </h3>
 
-                        <div className="space-y-3 text-sm text-[#64748B]">
+                        <div className="space-y-3 text-sm text-[var(--muted)]">
                           <p className="flex items-center gap-2">
-                            <User className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
+                            <User className="h-4 w-4 shrink-0 text-[var(--secondary)]" />
                             {order.buyerName || "Not provided"}
                           </p>
 
                           <p className="flex items-center gap-2 break-all">
-                            <Mail className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
+                            <Mail className="h-4 w-4 shrink-0 text-[var(--secondary)]" />
                             {order.buyerEmail}
                           </p>
 
                           <p className="flex items-center gap-2">
-                            <Phone className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
+                            <Phone className="h-4 w-4 shrink-0 text-[var(--secondary)]" />
                             {order.buyerPhone || "Not provided"}
                           </p>
                         </div>
                       </div>
 
                       <div>
-                        <h3 className="mb-3 text-sm font-bold text-[#203B59]">
+                        <h3 className="mb-3 text-sm font-bold text-[var(--foreground)]">
                           Delivery Information
                         </h3>
 
-                        <div className="space-y-3 text-sm text-[#64748B]">
+                        <div className="space-y-3 text-sm text-[var(--muted)]">
                           <p className="flex items-start gap-2">
-                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#3E7C8A]" />
+                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--secondary)]" />
                             <span>
                               {order.deliveryAddress || "Address not provided"}
                               <br />
@@ -462,7 +468,7 @@ export default function OperatorBatchOrdersPage() {
                           </p>
 
                           <p className="flex items-center gap-2">
-                            <CalendarDays className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
+                            <CalendarDays className="h-4 w-4 shrink-0 text-[var(--secondary)]" />
                             Ordered: {formatDate(order.createdAt)}
                           </p>
                         </div>
@@ -470,23 +476,23 @@ export default function OperatorBatchOrdersPage() {
                     </div>
 
                     {/* Order Amount */}
-                    <div className="mt-5 grid gap-4 rounded-xl bg-[#F3F6F5] p-4 sm:grid-cols-3">
+                    <div className="mt-5 grid gap-4 rounded-xl bg-[var(--surface-secondary)] p-4 sm:grid-cols-3">
                       <div>
-                        <p className="text-xs text-[#94A3B8]">
+                        <p className="text-xs text-[var(--muted)]">
                           Ordered Quantity
                         </p>
 
-                        <p className="mt-1 font-bold text-[#203B59]">
+                        <p className="mt-1 font-bold text-[var(--foreground)]">
                           {order.quantityKg} kg
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-xs text-[#94A3B8]">
+                        <p className="text-xs text-[var(--muted)]">
                           Product Price
                         </p>
 
-                        <p className="mt-1 font-bold text-[#203B59]">
+                        <p className="mt-1 font-bold text-[var(--foreground)]">
                           {formatCurrency(
                             order.quantityKg * order.pricePerKg
                           )}
@@ -494,22 +500,22 @@ export default function OperatorBatchOrdersPage() {
                       </div>
 
                       <div>
-                        <p className="text-xs text-[#94A3B8]">
+                        <p className="text-xs text-[var(--muted)]">
                           Delivery Charge
                         </p>
 
-                        <p className="mt-1 font-bold text-[#203B59]">
+                        <p className="mt-1 font-bold text-[var(--foreground)]">
                           {formatCurrency(order.deliveryCharge)}
                         </p>
                       </div>
                     </div>
 
                     <div className="mt-4 flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-[#64748B]">
+                      <p className="text-sm font-semibold text-[var(--muted)]">
                         Order Total
                       </p>
 
-                      <p className="text-xl font-bold text-[#203B59]">
+                      <p className="text-xl font-bold text-[var(--foreground)]">
                         {formatCurrency(order.totalAmount)}
                       </p>
                     </div>

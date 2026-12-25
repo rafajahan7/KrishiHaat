@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -27,6 +28,12 @@ interface Batch {
   deliveryCharge: number;
   status: string;
 }
+
+const inputClass =
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--secondary)] focus:ring-2 focus:ring-[var(--secondary)]/15";
+
+const labelClass =
+  "mb-2 block text-sm font-semibold text-[var(--foreground)]";
 
 export default function EditBatchPage() {
   const router = useRouter();
@@ -274,24 +281,29 @@ export default function EditBatchPage() {
 
   if (isPending || loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#203B59]" />
+      <div className="flex min-h-[60vh] items-center justify-center bg-[var(--background)]">
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--secondary)]" />
       </div>
     );
   }
 
   if (error && !batch) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16">
-        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-8 text-center">
-          <AlertCircle className="mx-auto mb-4 h-10 w-10 text-[#D96C5F]" />
-          <h2 className="text-xl font-semibold text-[#203B59]">
+      <div className="mx-auto max-w-2xl bg-[var(--background)] px-4 py-16">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+          <AlertCircle className="mx-auto mb-4 h-10 w-10 text-[var(--coral)]" />
+
+          <h2 className="text-xl font-semibold text-[var(--foreground)]">
             Unable to edit batch
           </h2>
-          <p className="mt-2 text-sm text-[#64748B]">{error}</p>
+
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            {error}
+          </p>
+
           <Link
             href="/dashboard/operator/my-batches"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#203B59] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3E7C8A]"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--secondary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
           >
             <ArrowLeft size={16} />
             Back to My Batches
@@ -304,36 +316,39 @@ export default function EditBatchPage() {
   if (!batch) return null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-7">
+    <div className="mx-auto max-w-4xl space-y-7 text-[var(--foreground)]">
       <div>
         <Link
           href="/dashboard/operator/my-batches"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-[#3E7C8A] hover:text-[#203B59]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--secondary)] transition hover:opacity-75"
         >
           <ArrowLeft size={16} />
           Back to My Batches
         </Link>
 
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-[#E5EFF2] p-3 text-[#203B59]">
+          <div className="rounded-xl bg-[var(--surface-blue)] p-3 text-[var(--secondary)]">
             <Sprout size={24} />
           </div>
+
           <div>
-            <h1 className="font-serif text-3xl font-bold text-[#203B59]">
+            <h1 className="font-serif text-3xl font-bold text-[var(--foreground)]">
               Edit Harvest Batch
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">
+
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Update your harvest information and pricing.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#DCE5E8] bg-[#E5EFF2] p-5">
-        <p className="text-sm font-semibold text-[#203B59]">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-blue)] p-5">
+        <p className="text-sm font-semibold text-[var(--foreground)]">
           Quantity already sold: {soldKg} kg
         </p>
-        <p className="mt-1 text-sm text-[#526579]">
+
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Your updated total quantity cannot be lower than the quantity
           already sold. Your remaining stock will be recalculated
           automatically.
@@ -341,36 +356,38 @@ export default function EditBatchPage() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="mb-6 text-lg font-bold text-[#203B59]">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
+          <h2 className="mb-6 text-lg font-bold text-[var(--foreground)]">
             Batch Information
           </h2>
 
           <div className="space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Batch Title *
               </label>
+
               <input
                 value={form.title}
                 onChange={(e) => handleChange("title", e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
                 placeholder="e.g. Fresh Himsagar Mango Harvest"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Description *
               </label>
+
               <textarea
                 value={form.description}
                 onChange={(e) =>
@@ -378,28 +395,30 @@ export default function EditBatchPage() {
                 }
                 required
                 rows={4}
-                className="w-full resize-y rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={`${inputClass} resize-y`}
                 placeholder="Describe your harvest..."
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Image URL
               </label>
+
               <input
                 type="url"
                 value={form.image}
                 onChange={(e) => handleChange("image", e.target.value)}
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
                 placeholder="https://example.com/harvest-image.jpg"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Harvest Date *
               </label>
+
               <input
                 type="date"
                 value={form.harvestDate}
@@ -408,22 +427,23 @@ export default function EditBatchPage() {
                 }
                 min={new Date().toISOString().slice(0, 10)}
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="mb-6 text-lg font-bold text-[#203B59]">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
+          <h2 className="mb-6 text-lg font-bold text-[var(--foreground)]">
             Quantity & Pricing
           </h2>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Total Quantity (kg) *
               </label>
+
               <input
                 type="number"
                 min={soldKg}
@@ -431,14 +451,15 @@ export default function EditBatchPage() {
                 value={form.totalKg}
                 onChange={(e) => handleChange("totalKg", e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Minimum Order (kg) *
               </label>
+
               <input
                 type="number"
                 min="1"
@@ -448,14 +469,15 @@ export default function EditBatchPage() {
                   handleChange("minOrderKg", e.target.value)
                 }
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Price per kg (BDT) *
               </label>
+
               <input
                 type="number"
                 min="0.01"
@@ -465,14 +487,15 @@ export default function EditBatchPage() {
                   handleChange("pricePerKg", e.target.value)
                 }
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#263448]">
+              <label className={labelClass}>
                 Delivery Charge (BDT)
               </label>
+
               <input
                 type="number"
                 min="0"
@@ -481,16 +504,17 @@ export default function EditBatchPage() {
                 onChange={(e) =>
                   handleChange("deliveryCharge", e.target.value)
                 }
-                className="w-full rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm outline-none focus:border-[#3E7C8A]"
+                className={inputClass}
               />
             </div>
           </div>
 
-          <div className="mt-6 rounded-xl bg-[#F3F6F5] p-4">
-            <p className="text-sm text-[#64748B]">
+          <div className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+            <p className="text-sm text-[var(--muted)]">
               Estimated available quantity after update
             </p>
-            <p className="mt-1 text-2xl font-bold text-[#203B59]">
+
+            <p className="mt-1 text-2xl font-bold text-[var(--foreground)]">
               {Number.isFinite(estimatedAvailableKg) &&
               estimatedAvailableKg >= 0
                 ? estimatedAvailableKg
@@ -503,7 +527,7 @@ export default function EditBatchPage() {
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Link
             href="/dashboard/operator/my-batches"
-            className="rounded-xl border border-[#DCE5E8] px-6 py-3 text-center text-sm font-semibold text-[#526579] hover:bg-[#F3F6F5]"
+            className="rounded-xl border border-[var(--border)] px-6 py-3 text-center text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)]"
           >
             Cancel
           </Link>
@@ -511,7 +535,7 @@ export default function EditBatchPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--secondary)] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? (
               <>

@@ -1,12 +1,55 @@
-
 "use client";
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowRight, MapPin, Sprout } from "lucide-react";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
 
 export default function Hero() {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+
+  const handleSellHarvest = () => {
+    if (isPending) return;
+
+    // Not logged in
+    if (!session?.user) {
+      router.push("/register");
+      return;
+    }
+
+    const user = session.user;
+
+    // Admin
+    if (user.role === "admin") {
+      router.push("/dashboard/admin");
+      return;
+    }
+
+    // Buyer
+    if (user.role === "user") {
+      toast.error(
+        "Your account is registered as a Buyer. An Operator account is required to sell harvests."
+      );
+      return;
+    }
+
+    // Operator
+    if (user.role === "operator") {
+      if (!user.isVerified) {
+        toast.info(
+          "Your Operator account is awaiting verification. You can create harvest batches after approval."
+        );
+        return;
+      }
+
+      router.push("/dashboard/operator/batches/new");
+    }
+  };
+
   return (
     <section
       className="relative overflow-hidden"
@@ -61,9 +104,14 @@ export default function Hero() {
               <ArrowRight size={17} />
             </Link>
 
-            <Link href="/register" className="btn-secondary">
+            <button
+              type="button"
+              onClick={handleSellHarvest}
+              disabled={isPending}
+              className="btn-secondary disabled:cursor-not-allowed disabled:opacity-60"
+            >
               Sell Your Harvest
-            </Link>
+            </button>
           </div>
 
           <div
