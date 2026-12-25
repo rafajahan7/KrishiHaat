@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -50,10 +51,10 @@ interface StatusConfirmation {
 }
 
 const statusStyles: Record<string, string> = {
-  open: "bg-emerald-50 text-emerald-700",
-  dispatched: "bg-blue-50 text-blue-700",
-  delivered: "bg-purple-50 text-purple-700",
-  cancelled: "bg-red-50 text-red-700",
+  open: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  dispatched: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+  delivered: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+  cancelled: "bg-red-500/10 text-red-600 dark:text-red-400",
 };
 
 export default function MyBatchesPage() {
@@ -261,7 +262,7 @@ export default function MyBatchesPage() {
   if (isPending || !session || loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--secondary)]" />
       </div>
     );
   }
@@ -279,8 +280,8 @@ export default function MyBatchesPage() {
           button: "Confirm Dispatch",
           icon: Truck,
           color: "bg-blue-600 hover:bg-blue-700",
-          iconColor: "text-blue-600",
-          iconBackground: "bg-blue-50",
+          iconColor: "text-blue-600 dark:text-blue-400",
+          iconBackground: "bg-blue-500/10",
         },
         delivered: {
           title: "Mark Batch as Delivered?",
@@ -289,8 +290,8 @@ export default function MyBatchesPage() {
           button: "Confirm Delivery",
           icon: CheckCircle2,
           color: "bg-purple-600 hover:bg-purple-700",
-          iconColor: "text-purple-600",
-          iconBackground: "bg-purple-50",
+          iconColor: "text-purple-600 dark:text-purple-400",
+          iconBackground: "bg-purple-500/10",
         },
         cancelled: {
           title: "Cancel Harvest Batch?",
@@ -299,8 +300,8 @@ export default function MyBatchesPage() {
           button: "Confirm Cancellation",
           icon: XCircle,
           color: "bg-red-600 hover:bg-red-700",
-          iconColor: "text-red-600",
-          iconBackground: "bg-red-50",
+          iconColor: "text-red-600 dark:text-red-400",
+          iconBackground: "bg-red-500/10",
         },
       }[statusConfirmation.status]
     : null;
@@ -312,15 +313,15 @@ export default function MyBatchesPage() {
       {/* Header */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#3E7C8A]">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--secondary)]">
             Operator Workspace
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
+          <h1 className="mt-2 text-3xl font-bold text-[var(--foreground)]">
             My Harvest Batches
           </h1>
 
-          <p className="mt-2 text-sm text-[#64748B]">
+          <p className="mt-2 text-sm text-[var(--muted)]">
             View and keep track of all your harvest listings.
           </p>
         </div>
@@ -336,7 +337,7 @@ export default function MyBatchesPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-5 w-5 shrink-0" />
             {error}
@@ -377,19 +378,19 @@ export default function MyBatchesPage() {
           return (
             <div
               key={item.label}
-              className="rounded-2xl border border-[#E5EFF2] bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-[#64748B]">
+                <p className="text-sm font-medium text-[var(--muted)]">
                   {item.label}
                 </p>
 
-                <div className="rounded-xl bg-[#E5EFF2] p-2.5">
-                  <Icon className="h-5 w-5 text-[#3E7C8A]" />
+                <div className="rounded-xl bg-[var(--surface-blue)] p-2.5">
+                  <Icon className="h-5 w-5 text-[var(--secondary)]" />
                 </div>
               </div>
 
-              <p className="mt-4 text-3xl font-bold text-[#203B59]">
+              <p className="mt-4 text-3xl font-bold text-[var(--foreground)]">
                 {item.value}
               </p>
             </div>
@@ -412,7 +413,7 @@ export default function MyBatchesPage() {
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               filter === item.value
                 ? "bg-[#203B59] text-white"
-                : "border border-[#DCE5E8] bg-white text-[#64748B] hover:border-[#3E7C8A]"
+                : "border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--secondary)] hover:text-[var(--foreground)]"
             }`}
           >
             {item.label}
@@ -422,18 +423,18 @@ export default function MyBatchesPage() {
 
       {/* Batch list */}
       {filteredBatches.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9DADD] bg-white px-6 py-16 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E5EFF2]">
-            <Package className="h-8 w-8 text-[#3E7C8A]" />
+        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--surface-blue)]">
+            <Package className="h-8 w-8 text-[var(--secondary)]" />
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-[#203B59]">
+          <h2 className="mt-5 text-xl font-bold text-[var(--foreground)]">
             {batches.length === 0
               ? "No harvest batches yet"
               : "No batches in this category"}
           </h2>
 
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#64748B]">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
             {batches.length === 0
               ? "You haven't created any harvest listings. Add your first batch to make your harvest available to buyers."
               : "There are no batches matching this status filter."}
@@ -468,10 +469,10 @@ export default function MyBatchesPage() {
             return (
               <article
                 key={batch._id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[#E5EFF2] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
               >
                 {/* Image */}
-                <div className="relative h-48 bg-[#E5EFF2]">
+                <div className="relative h-48 bg-[var(--surface-blue)]">
                   {batch.image ? (
                     <img
                       src={batch.image}
@@ -480,16 +481,16 @@ export default function MyBatchesPage() {
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <Sprout className="h-14 w-14 text-[#3E7C8A]" />
+                      <Sprout className="h-14 w-14 text-[var(--secondary)]" />
                     </div>
                   )}
 
                   <span
                     className={`absolute right-3 top-3 rounded-full px-3 py-1.5 text-xs font-bold capitalize ${
                       batch.availableKg <= 0 && batch.status === "open"
-                        ? "bg-amber-100 text-amber-800"
+                        ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
                         : statusStyles[batch.status] ||
-                          "bg-gray-100 text-gray-700"
+                          "bg-gray-500/10 text-gray-600 dark:text-gray-400"
                     }`}
                   >
                     {batch.availableKg <= 0 && batch.status === "open"
@@ -500,47 +501,47 @@ export default function MyBatchesPage() {
 
                 {/* Content */}
                 <div className="flex flex-1 flex-col p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--secondary)]">
                     {batch.category}
                   </p>
 
-                  <h2 className="mt-2 line-clamp-2 text-lg font-bold text-[#203B59]">
+                  <h2 className="mt-2 line-clamp-2 text-lg font-bold text-[var(--foreground)]">
                     {batch.title}
                   </h2>
 
-                  <p className="mt-1 text-sm text-[#64748B]">
+                  <p className="mt-1 text-sm text-[var(--muted)]">
                     {batch.cropName}
                   </p>
 
-                  <div className="mt-4 space-y-2 text-sm text-[#64748B]">
+                  <div className="mt-4 space-y-2 text-sm text-[var(--muted)]">
                     <p className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
+                      <MapPin className="h-4 w-4 shrink-0 text-[var(--secondary)]" />
                       {batch.district}
                     </p>
 
                     <p className="flex items-center gap-2">
-                      <CalendarDays className="h-4 w-4 shrink-0 text-[#3E7C8A]" />
+                      <CalendarDays className="h-4 w-4 shrink-0 text-[var(--secondary)]" />
                       Harvest: {formatDate(batch.harvestDate)}
                     </p>
                   </div>
 
                   {/* Quantity */}
-                  <div className="mt-5 rounded-xl bg-[#F3F6F5] p-4">
+                  <div className="mt-5 rounded-xl bg-[var(--surface-secondary)] p-4">
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#64748B]">Available</span>
-                      <span className="font-bold text-[#203B59]">
+                      <span className="text-[var(--muted)]">Available</span>
+                      <span className="font-bold text-[var(--foreground)]">
                         {batch.availableKg} / {batch.totalKg} kg
                       </span>
                     </div>
 
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#DCE5E8]">
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--border)]">
                       <div
-                        className="h-full rounded-full bg-[#3E7C8A] transition-all"
+                        className="h-full rounded-full bg-[var(--secondary)] transition-all"
                         style={{ width: `${soldPercentage}%` }}
                       />
                     </div>
 
-                    <div className="mt-2 flex justify-between text-xs text-[#64748B]">
+                    <div className="mt-2 flex justify-between text-xs text-[var(--muted)]">
                       <span>Sold: {soldKg} kg</span>
                       <span>{Math.round(soldPercentage)}%</span>
                     </div>
@@ -549,24 +550,24 @@ export default function MyBatchesPage() {
                   {/* Price */}
                   <div className="mt-4 flex items-end justify-between">
                     <div>
-                      <p className="text-xs text-[#94A3B8]">
+                      <p className="text-xs text-[var(--muted)]">
                         Selling Price
                       </p>
 
-                      <p className="mt-1 text-xl font-bold text-[#203B59]">
+                      <p className="mt-1 text-xl font-bold text-[var(--foreground)]">
                         ৳{batch.pricePerKg.toLocaleString("en-BD")}
-                        <span className="text-sm font-medium text-[#64748B]">
+                        <span className="text-sm font-medium text-[var(--muted)]">
                           {" "}/ kg
                         </span>
                       </p>
                     </div>
 
                     <div className="text-right">
-                      <p className="text-xs text-[#94A3B8]">
+                      <p className="text-xs text-[var(--muted)]">
                         Minimum Order
                       </p>
 
-                      <p className="mt-1 font-semibold text-[#203B59]">
+                      <p className="mt-1 font-semibold text-[var(--foreground)]">
                         {batch.minOrderKg} kg
                       </p>
                     </div>
@@ -592,7 +593,7 @@ export default function MyBatchesPage() {
                             isUpdating ||
                             batch.availableKg === batch.totalKg
                           }
-                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500/10 px-4 py-3 text-sm font-bold text-blue-600 transition hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400"
                         >
                           {isUpdating ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -607,7 +608,7 @@ export default function MyBatchesPage() {
                             requestStatusChange(batch, "cancelled")
                           }
                           disabled={isUpdating}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500/10 px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
                         >
                           <XCircle className="h-4 w-4" />
                           Cancel Batch
@@ -621,7 +622,7 @@ export default function MyBatchesPage() {
                           requestStatusChange(batch, "delivered")
                         }
                         disabled={isUpdating}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-50 px-4 py-3 text-sm font-bold text-purple-700 transition hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-500/10 px-4 py-3 text-sm font-bold text-purple-600 transition hover:bg-purple-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-purple-400"
                       >
                         {isUpdating ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -646,7 +647,7 @@ export default function MyBatchesPage() {
                   {/* View Batch Details */}
                   <Link
                     href={`/batches/${batch._id}`}
-                    className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm font-semibold text-[#203B59] transition hover:border-[#3E7C8A] hover:bg-[#E5EFF2]"
+                    className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--secondary)] hover:bg-[var(--surface-secondary)]"
                   >
                     View Batch Details
                     <ArrowRight className="h-4 w-4" />
@@ -656,7 +657,7 @@ export default function MyBatchesPage() {
                   <button
                     onClick={() => setBatchToDelete(batch)}
                     disabled={isDeleting || isUpdating}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
                   >
                     <Trash2 className="h-4 w-4" />
                     Delete Batch
@@ -671,12 +672,12 @@ export default function MyBatchesPage() {
       {/* Status confirmation modal */}
       {statusConfirmation && statusDetails && StatusIcon && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="status-confirmation-title"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
             <div
               className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${statusDetails.iconBackground}`}
             >
@@ -687,24 +688,24 @@ export default function MyBatchesPage() {
 
             <h2
               id="status-confirmation-title"
-              className="mt-4 text-center text-xl font-bold text-[#203B59]"
+              className="mt-4 text-center text-xl font-bold text-[var(--foreground)]"
             >
               {statusDetails.title}
             </h2>
 
-            <p className="mt-3 text-center text-sm leading-6 text-[#64748B]">
+            <p className="mt-3 text-center text-sm leading-6 text-[var(--muted)]">
               {statusDetails.description}
             </p>
 
-            <div className="mt-4 rounded-xl bg-[#F3F6F5] p-3 text-center">
-              <p className="text-xs text-[#64748B]">Selected batch</p>
-              <p className="mt-1 font-semibold text-[#203B59]">
+            <div className="mt-4 rounded-xl bg-[var(--surface-secondary)] p-3 text-center">
+              <p className="text-xs text-[var(--muted)]">Selected batch</p>
+              <p className="mt-1 font-semibold text-[var(--foreground)]">
                 {statusConfirmation.batch.title}
               </p>
             </div>
 
             {statusConfirmation.status === "cancelled" && (
-              <div className="mt-3 flex gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+              <div className="mt-3 flex gap-2 rounded-xl bg-amber-500/10 p-3 text-xs leading-5 text-amber-700 dark:text-amber-400">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 Paid orders may require refunds after cancellation.
               </div>
@@ -714,7 +715,7 @@ export default function MyBatchesPage() {
               <button
                 onClick={() => setStatusConfirmation(null)}
                 disabled={updatingBatchId === statusConfirmation.batch._id}
-                className="flex-1 rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm font-semibold text-[#64748B] transition hover:bg-[#F3F6F5] disabled:opacity-50"
+                className="flex-1 rounded-xl border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
               >
                 Go Back
               </button>
@@ -741,32 +742,32 @@ export default function MyBatchesPage() {
       {/* Delete confirmation dialog */}
       {batchToDelete && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-batch-title"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
-              <Trash2 className="h-7 w-7 text-red-600" />
+          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-500/10">
+              <Trash2 className="h-7 w-7 text-red-600 dark:text-red-400" />
             </div>
 
             <h2
               id="delete-batch-title"
-              className="mt-4 text-center text-xl font-bold text-[#203B59]"
+              className="mt-4 text-center text-xl font-bold text-[var(--foreground)]"
             >
               Delete Harvest Batch?
             </h2>
 
-            <p className="mt-3 text-center text-sm leading-6 text-[#64748B]">
+            <p className="mt-3 text-center text-sm leading-6 text-[var(--muted)]">
               Are you sure you want to delete{" "}
-              <span className="font-semibold text-[#203B59]">
+              <span className="font-semibold text-[var(--foreground)]">
                 {batchToDelete.title}
               </span>
               ? This action cannot be undone.
             </p>
 
-            <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+            <p className="mt-3 rounded-xl bg-amber-500/10 p-3 text-xs leading-5 text-amber-700 dark:text-amber-400">
               A batch with protected order records or pending refunds may
               not be eligible for deletion. The server will check this
               before deleting.
@@ -776,7 +777,7 @@ export default function MyBatchesPage() {
               <button
                 onClick={() => setBatchToDelete(null)}
                 disabled={deletingBatchId === batchToDelete._id}
-                className="flex-1 rounded-xl border border-[#DCE5E8] px-4 py-3 text-sm font-semibold text-[#64748B] transition hover:bg-[#F3F6F5] disabled:opacity-50"
+                className="flex-1 rounded-xl border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
               >
                 Keep Batch
               </button>

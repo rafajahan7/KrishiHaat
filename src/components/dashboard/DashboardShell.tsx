@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import Footer from "@/components/shared/Footer";
 
 import {
@@ -22,6 +23,8 @@ import {
   UserCircle,
   ChevronLeft,
   LogOut,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 interface DashboardShellProps {
@@ -65,13 +68,18 @@ export default function DashboardShell({
   const [collapsed, setCollapsed] = useState(false);
 
   const { data: session } = authClient.useSession();
+  const { theme, toggleTheme } = useTheme();
 
   const user = session?.user;
   const menuItems = navigation[role];
 
   async function handleLogout() {
-    await authClient.signOut();
-    window.location.href = "/login";
+    try {
+      await authClient.signOut();
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   }
 
   function isActiveRoute(href: string) {
@@ -82,10 +90,10 @@ export default function DashboardShell({
     "bg-[#203B59] !text-white shadow-md shadow-[#203B59]/15 [&_svg]:!text-white [&_span]:!text-white";
 
   const inactiveLinkClass =
-    "text-[#526477] hover:bg-[#E5EFF2] hover:text-[#203B59]";
+    "text-[var(--muted)] hover:bg-[var(--surface-blue)] hover:text-[var(--primary)]";
 
   return (
-    <div className="min-h-screen bg-[#F3F6F5] text-[#263448]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] transition-colors duration-200">
       {sidebarOpen && (
         <button
           aria-label="Close sidebar"
@@ -96,25 +104,25 @@ export default function DashboardShell({
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#DCE5E8] bg-white transition-all duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[var(--border)] bg-[var(--surface)] transition-all duration-300 ${
           sidebarOpen
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0"
         } ${collapsed ? "lg:w-20" : "lg:w-64"}`}
       >
-        <div className="flex h-20 shrink-0 items-center justify-between border-b border-[#E5EFF2] px-5">
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-[var(--border)] px-5">
           {!collapsed && (
             <Link
               href="/"
-              className="font-serif text-2xl font-bold tracking-tight text-[#203B59]"
+              className="font-serif text-2xl font-bold tracking-tight text-[var(--primary)]"
             >
-              Krishi<span className="text-[#3E7C8A]">Haat</span>
+              Krishi<span className="text-[var(--secondary)]">Haat</span>
             </Link>
           )}
 
           <button
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-2 text-[#203B59] transition hover:bg-[#E5EFF2] lg:hidden"
+            className="rounded-lg p-2 text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)] lg:hidden"
             aria-label="Close sidebar"
           >
             <X size={20} />
@@ -123,7 +131,7 @@ export default function DashboardShell({
 
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
           {!collapsed && (
-            <p className="px-3 pb-2 pt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#91A0AE]">
+            <p className="px-3 pb-2 pt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
               Dashboard Menu
             </p>
           )}
@@ -192,10 +200,10 @@ export default function DashboardShell({
         </div>
 
         {/* Sidebar Bottom Actions */}
-        <div className="shrink-0 border-t border-[#E5EFF2] p-3">
+        <div className="shrink-0 border-t border-[var(--border)] p-3">
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-[#718096] transition hover:bg-[#E5EFF2] hover:text-[#203B59] lg:flex"
+            className="hidden w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)] lg:flex"
           >
             <ChevronLeft
               size={18}
@@ -209,7 +217,7 @@ export default function DashboardShell({
 
           <Link
             href="/"
-            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#526477] transition hover:bg-[#E5EFF2] hover:text-[#203B59]"
+            className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${inactiveLinkClass}`}
           >
             <Home size={19} className="shrink-0" />
             {!collapsed && <span>Back to Home</span>}
@@ -217,7 +225,7 @@ export default function DashboardShell({
 
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#D9534F] transition hover:bg-[#FFF0EF]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[var(--coral)] transition hover:bg-[var(--surface-secondary)]"
           >
             <LogOut size={19} className="shrink-0" />
             {!collapsed && <span>Sign Out</span>}
@@ -232,34 +240,57 @@ export default function DashboardShell({
         }`}
       >
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-20 shrink-0 items-center justify-between border-b border-[#DCE5E8] bg-white/95 px-4 shadow-sm backdrop-blur-md sm:px-7">
+        <header className="sticky top-0 z-30 flex h-20 shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 shadow-sm backdrop-blur-md sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-2 text-[#203B59] transition hover:bg-[#E5EFF2] lg:hidden"
+              className="rounded-lg p-2 text-[var(--primary)] transition hover:bg-[var(--surface-secondary)] lg:hidden"
               aria-label="Open sidebar"
             >
               <Menu size={23} />
             </button>
 
             <div className="min-w-0">
-              <p className="text-xs font-medium tracking-wide text-[#91A0AE]">
+              <p className="text-xs font-medium tracking-wide text-[var(--muted)]">
                 KrishiHaat Workspace
               </p>
 
-              <h1 className="truncate text-lg font-bold leading-6 text-[#203B59] sm:text-xl">
+              <h1 className="truncate text-lg font-bold leading-6 text-[var(--primary)] sm:text-xl">
                 {roleLabels[role]} Dashboard
               </h1>
             </div>
           </div>
 
           <div className="ml-3 flex shrink-0 items-center gap-3">
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+              title={
+                theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition hover:bg-[var(--surface-secondary)]"
+            >
+              {theme === "light" ? (
+                <Moon size={19} />
+              ) : (
+                <Sun size={19} />
+              )}
+            </button>
+
             <div className="hidden text-right sm:block">
-              <p className="max-w-48 truncate text-sm font-bold leading-5 text-[#203B59]">
+              <p className="max-w-48 truncate text-sm font-bold leading-5 text-[var(--primary)]">
                 {user?.name || "Loading..."}
               </p>
 
-              <p className="mt-0.5 text-xs font-medium text-[#718096]">
+              <p className="mt-0.5 text-xs font-medium text-[var(--muted)]">
                 {roleLabels[role]}
               </p>
             </div>
@@ -268,10 +299,10 @@ export default function DashboardShell({
               <img
                 src={user.image}
                 alt="Profile"
-                className="h-11 w-11 rounded-full border-2 border-[#E5EFF2] bg-[#E5EFF2] object-cover"
+                className="h-11 w-11 rounded-full border-2 border-[var(--border)] bg-[var(--surface-blue)] object-cover"
               />
             ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#E5EFF2] bg-[#203B59] text-base font-bold text-[#F2BD55]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--border)] bg-[#203B59] text-base font-bold text-[#F2BD55]">
                 {user?.name?.charAt(0)?.toUpperCase() || "U"}
               </div>
             )}

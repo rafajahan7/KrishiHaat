@@ -20,7 +20,7 @@ import {
 import PublicLayout from "@/components/shared/PublicLayout";
 import { API_URL } from "@/lib/api";
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 9;
 
 type Batch = {
   _id: string;
@@ -44,17 +44,30 @@ type SortOption =
   | "price-desc"
   | "harvest-asc";
 
+type BatchResponse = {
+  success: boolean;
+  batches?: Batch[];
+  data?: Batch[];
+  count?: number;
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  message?: string;
+};
+
 function BatchesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Applied filters come from the URL.
   const searchQuery = searchParams.get("search") || "";
   const selectedCategory = searchParams.get("category") || "";
   const selectedDistrict = searchParams.get("district") || "";
   const sortBy = (searchParams.get("sort") || "newest") as SortOption;
 
-  // Draft values are edited locally and applied when the form is submitted.
+  const requestedPage = Number(searchParams.get("page")) || 1;
+  const currentPage = Math.max(1, Math.floor(requestedPage));
+
   const [search, setSearch] = useState(searchQuery);
   const [category, setCategory] = useState(selectedCategory);
   const [district, setDistrict] = useState(selectedDistrict);
@@ -62,18 +75,20 @@ function BatchesContent() {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
   const queryString = searchParams.toString();
 
-  // Keep the input fields synchronized with URL changes.
+  // Keep filter inputs synchronized with URL changes.
   useEffect(() => {
     setSearch(searchQuery);
     setCategory(selectedCategory);
     setDistrict(selectedDistrict);
   }, [searchQuery, selectedCategory, selectedDistrict]);
 
-  // Fetch filtered and sorted batches from the backend.
+  // Fetch batches using server-side pagination.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -82,26 +97,36 @@ function BatchesContent() {
         setLoading(true);
         setError("");
 
-        const endpoint = queryString
-          ? `${API_URL}/batches?${queryString}`
-          : `${API_URL}/batches`;
+        const params = new URLSearchParams(queryString);
 
-        const response = await fetch(endpoint, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
+        params.set("page", String(currentPage));
+        params.set("limit", String(ITEMS_PER_PAGE));
 
-        const result = await response.json();
+        const response = await fetch(
+          `${API_URL}/batches?${params.toString()}`,
+          {
+            cache: "no-store",
+            signal: controller.signal,
+          }
+        );
+
+        const result: BatchResponse = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.message || "Failed to load harvests.");
+          throw new Error(
+            result.message || "Failed to load harvests."
+          );
         }
 
-        setBatches(result.data || []);
+        setBatches(result.batches || result.data || []);
+        setTotal(Number(result.total ?? result.count ?? 0));
+        setTotalPages(Number(result.totalPages ?? 0));
       } catch (err) {
         if (err instanceof Error && err.name !== "AbortError") {
           setError(err.message || "Something went wrong.");
           setBatches([]);
+          setTotal(0);
+          setTotalPages(0);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -115,13 +140,29 @@ function BatchesContent() {
     return () => {
       controller.abort();
     };
-  }, [queryString]);
+  }, [queryString, currentPage]);
 
-  // Reset pagination whenever the URL filters change.
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [queryString]);
+  // Navigate while preserving filters and sorting.
+  const goToPage = (page: number) => {
+    const safePage = Math.max(1, Math.min(totalPages, page));
 
+    const params = new URLSearchParams(queryString);
+
+    if (safePage === 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(safePage));
+    }
+
+    const query = params.toString();
+
+    router.push(
+      query ? `/batches?${query}` : "/batches",
+      { scroll: false }
+    );
+  };
+
+  // Apply filters and reset pagination.
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -145,13 +186,17 @@ function BatchesContent() {
 
     const query = params.toString();
 
-    router.push(query ? `/batches?${query}` : "/batches", {
-      scroll: false,
-    });
+    router.push(
+      query ? `/batches?${query}` : "/batches",
+      { scroll: false }
+    );
   };
 
+  // Sorting changes reset pagination.
   const handleSortChange = (value: SortOption) => {
     const params = new URLSearchParams(queryString);
+
+    params.delete("page");
 
     if (value === "newest") {
       params.delete("sort");
@@ -161,27 +206,20 @@ function BatchesContent() {
 
     const query = params.toString();
 
-    router.push(query ? `/batches?${query}` : "/batches", {
-      scroll: false,
-    });
+    router.push(
+      query ? `/batches?${query}` : "/batches",
+      { scroll: false }
+    );
   };
 
+  // Clear all filters.
   const clearFilters = () => {
     setSearch("");
     setCategory("");
     setDistrict("");
-    setCurrentPage(1);
 
     router.push("/batches", { scroll: false });
   };
-
-  const totalPages = Math.ceil(batches.length / ITEMS_PER_PAGE);
-
-  // Pagination only: filtering and sorting are handled by MongoDB.
-  const paginatedBatches = batches.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
 
   const hasActiveFilters =
     Boolean(searchQuery) ||
@@ -189,11 +227,20 @@ function BatchesContent() {
     Boolean(selectedDistrict) ||
     sortBy !== "newest";
 
+  const startItem =
+    total === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
+
+  const endItem = Math.min(
+    currentPage * ITEMS_PER_PAGE,
+    total
+  );
+
   return (
     <PublicLayout>
       <main className="min-h-screen bg-[#F3F6F5]">
         <section className="relative overflow-hidden bg-[#203B59] px-4 py-16 sm:px-6 lg:px-10">
           <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[45px] border-white/5" />
+
           <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#3E7C8A]/20 blur-3xl" />
 
           <div className="relative mx-auto max-w-7xl">
@@ -204,7 +251,9 @@ function BatchesContent() {
 
             <h1 className="max-w-3xl font-serif text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
               Discover the next
-              <span className="text-[#F2BD55]"> fresh harvest.</span>
+              <span className="text-[#F2BD55]">
+                {" "}fresh harvest.
+              </span>
             </h1>
 
             <p className="mt-5 max-w-2xl text-sm leading-7 text-white/75 sm:text-base">
@@ -216,9 +265,11 @@ function BatchesContent() {
               <span className="rounded-full border border-white/20 px-4 py-2">
                 Farm-direct sourcing
               </span>
+
               <span className="rounded-full border border-white/20 px-4 py-2">
                 District-wise harvests
               </span>
+
               <span className="rounded-full border border-white/20 px-4 py-2">
                 Transparent pricing
               </span>
@@ -245,11 +296,10 @@ function BatchesContent() {
             <p className="text-sm font-semibold text-[#536477]">
               {loading
                 ? "Loading harvests..."
-                : `${batches.length} harvests found`}
+                : `${total} harvests found`}
             </p>
           </div>
 
-          {/* Server-side search, filters and sorting */}
           <form onSubmit={applyFilters} className="mb-8">
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="relative">
@@ -309,7 +359,12 @@ function BatchesContent() {
               <button
                 type="button"
                 onClick={clearFilters}
-                disabled={!hasActiveFilters && !search && !category && !district}
+                disabled={
+                  !hasActiveFilters &&
+                  !search &&
+                  !category &&
+                  !district
+                }
                 className="flex items-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-5 py-3 text-sm font-semibold text-[#536477] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X size={17} />
@@ -343,8 +398,8 @@ function BatchesContent() {
               </h3>
 
               <p className="mt-2 text-sm text-[#718096]">
-                Try another search or adjust your filters to discover available
-                harvests.
+                Try another search or adjust your filters to discover
+                available harvests.
               </p>
 
               <button
@@ -358,7 +413,7 @@ function BatchesContent() {
             !error && (
               <>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {paginatedBatches.map((batch) => {
+                  {batches.map((batch) => {
                     const isSoldOut = batch.availableKg <= 0;
 
                     return (
@@ -465,10 +520,8 @@ function BatchesContent() {
                 {totalPages > 1 && (
                   <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
                     <button
-                      onClick={() =>
-                        setCurrentPage((page) => Math.max(1, page - 1))
-                      }
-                      disabled={currentPage === 1}
+                      onClick={() => goToPage(currentPage - 1)}
+                      disabled={currentPage <= 1}
                       className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft size={17} />
@@ -481,7 +534,10 @@ function BatchesContent() {
                     ).map((page) => (
                       <button
                         key={page}
-                        onClick={() => setCurrentPage(page)}
+                        onClick={() => goToPage(page)}
+                        aria-current={
+                          currentPage === page ? "page" : undefined
+                        }
                         className={`h-10 w-10 rounded-xl text-sm font-bold transition ${
                           currentPage === page
                             ? "bg-[#203B59] text-white"
@@ -493,12 +549,8 @@ function BatchesContent() {
                     ))}
 
                     <button
-                      onClick={() =>
-                        setCurrentPage((page) =>
-                          Math.min(totalPages, page + 1)
-                        )
-                      }
-                      disabled={currentPage === totalPages}
+                      onClick={() => goToPage(currentPage + 1)}
+                      disabled={currentPage >= totalPages}
                       className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Next
@@ -508,15 +560,8 @@ function BatchesContent() {
                 )}
 
                 <p className="mt-4 text-center text-xs text-[#718096]">
-                  Showing{" "}
-                  {(currentPage - 1) * ITEMS_PER_PAGE + 1}
-                  {" – "}
-                  {Math.min(
-                    currentPage * ITEMS_PER_PAGE,
-                    batches.length
-                  )}
-                  {" of "}
-                  {batches.length} harvests
+                  Showing {startItem}–{endItem} of {total} harvests
+                  {" · "}Page {currentPage} of {Math.max(totalPages, 1)}
                 </p>
               </>
             )

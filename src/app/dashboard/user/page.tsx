@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -110,59 +111,64 @@ export default function UserDashboardPage() {
       label: "Total Orders",
       value: stats.totalOrders,
       icon: ShoppingBasket,
-      color: "bg-blue-50 text-blue-700",
+      iconColor: "text-[var(--primary)]",
     },
     {
       label: "Active Orders",
       value: stats.activeOrders,
       icon: PackageCheck,
-      color: "bg-amber-50 text-amber-700",
+      iconColor: "text-[var(--accent)]",
     },
     {
       label: "Total Kg Purchased",
       value: `${stats.totalKgPurchased} kg`,
       icon: Weight,
-      color: "bg-teal-50 text-teal-700",
+      iconColor: "text-[var(--secondary)]",
     },
     {
       label: "Total Spent",
       value: `৳${Number(stats.totalSpent).toLocaleString("en-BD")}`,
       icon: Wallet,
-      color: "bg-purple-50 text-purple-700",
+      iconColor: "text-[var(--coral)]",
     },
   ];
 
   if (isPending || loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="animate-spin text-[#3E7C8A]" size={32} />
+        <Loader2
+          className="animate-spin text-[var(--secondary)]"
+          size={32}
+        />
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
+      {/* Page Heading */}
       <div>
-        <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
+        <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
           Buyer Workspace
         </p>
 
-        <h2 className="mt-2 text-3xl font-bold text-[#203B59]">
+        <h2 className="mt-2 text-3xl font-bold text-[var(--primary)]">
           Welcome back, {session?.user?.name || "Buyer"}!
         </h2>
 
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-[var(--muted)]">
           Keep track of your harvest orders and purchases.
         </p>
       </div>
 
+      {/* Error Message */}
       {error && (
-        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-300 sm:flex-row sm:items-center sm:justify-between">
           <p>{error}</p>
 
           <button
             onClick={() => setRefreshKey((previous) => previous + 1)}
-            className="inline-flex shrink-0 items-center gap-2 font-semibold"
+            className="inline-flex shrink-0 items-center gap-2 font-semibold transition hover:opacity-75"
           >
             <RefreshCw size={15} />
             Retry
@@ -170,6 +176,7 @@ export default function UserDashboardPage() {
         </div>
       )}
 
+      {/* Statistics Cards */}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
@@ -177,19 +184,22 @@ export default function UserDashboardPage() {
           return (
             <div
               key={card.label}
-              className="rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-colors duration-200"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-[var(--muted)]">
                   {card.label}
                 </p>
 
-                <div className={`rounded-xl p-3 ${card.color}`}>
-                  <Icon size={22} />
+                <div className="rounded-xl bg-[var(--surface-blue)] p-3">
+                  <Icon
+                    size={22}
+                    className={card.iconColor}
+                  />
                 </div>
               </div>
 
-              <p className="mt-5 text-3xl font-bold text-[#203B59]">
+              <p className="mt-5 text-3xl font-bold text-[var(--primary)]">
                 {card.value}
               </p>
             </div>
@@ -197,44 +207,46 @@ export default function UserDashboardPage() {
         })}
       </div>
 
+      {/* Dashboard Navigation */}
       <div className="grid gap-5 md:grid-cols-2">
         <Link
           href="/dashboard/user/orders"
-          className="group flex items-center justify-between rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          className="group flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
         >
           <div>
-            <div className="flex items-center gap-2 text-[#203B59]">
+            <div className="flex items-center gap-2 text-[var(--primary)]">
               <ShoppingBasket size={21} />
               <h3 className="font-bold">My Orders</h3>
             </div>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-[var(--muted)]">
               View and track your harvest orders.
             </p>
           </div>
 
-          <ArrowRight className="text-[#3E7C8A] transition group-hover:translate-x-1" />
+          <ArrowRight className="text-[var(--secondary)] transition group-hover:translate-x-1" />
         </Link>
 
         <Link
           href="/dashboard/user/payments"
-          className="group flex items-center justify-between rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          className="group flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
         >
           <div>
-            <div className="flex items-center gap-2 text-[#203B59]">
+            <div className="flex items-center gap-2 text-[var(--primary)]">
               <Wallet size={21} />
               <h3 className="font-bold">Payment History</h3>
             </div>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-[var(--muted)]">
               Review your payment transactions.
             </p>
           </div>
 
-          <ArrowRight className="text-[#3E7C8A] transition group-hover:translate-x-1" />
+          <ArrowRight className="text-[var(--secondary)] transition group-hover:translate-x-1" />
         </Link>
       </div>
 
+      {/* Browse Harvests */}
       <Link
         href="/batches"
         className="inline-flex items-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 font-semibold text-white transition hover:bg-[#294D70]"

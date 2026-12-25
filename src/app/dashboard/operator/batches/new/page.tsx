@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -53,6 +54,15 @@ const initialForm: BatchForm = {
   deliveryCharge: "0",
 };
 
+const inputClass =
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)] focus:ring-2 focus:ring-[var(--secondary)]/10 disabled:cursor-not-allowed disabled:opacity-60";
+
+const labelClass =
+  "mb-2 block text-sm font-semibold text-[var(--foreground)]";
+
+const sectionClass =
+  "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8";
+
 export default function NewBatchPage() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -65,7 +75,6 @@ export default function NewBatchPage() {
   const [success, setSuccess] = useState("");
   const [today, setToday] = useState("");
 
-  // AI description generator state
   const [quality, setQuality] = useState("");
   const [keywords, setKeywords] = useState("");
   const [generatingDescription, setGeneratingDescription] =
@@ -155,7 +164,7 @@ export default function NewBatchPage() {
     }));
   };
 
-  // Generate a description using the backend Gemini API
+  // Generate a description using the backend Gemini API.
   const handleGenerateDescription = async () => {
     setAiError("");
     setError("");
@@ -215,9 +224,7 @@ export default function NewBatchPage() {
       const { data, error: tokenError } = await authClient.token();
 
       if (tokenError || !data?.token) {
-        throw new Error(
-          "Authentication failed. Please log in again."
-        );
+        throw new Error("Authentication failed. Please log in again.");
       }
 
       const response = await fetch(
@@ -375,9 +382,7 @@ export default function NewBatchPage() {
       const { data, error: tokenError } = await authClient.token();
 
       if (tokenError || !data?.token) {
-        throw new Error(
-          "Authentication failed. Please log in again."
-        );
+        throw new Error("Authentication failed. Please log in again.");
       }
 
       const payload = {
@@ -430,7 +435,7 @@ export default function NewBatchPage() {
   if (isPending || !session) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--secondary)]" />
       </div>
     );
   }
@@ -441,44 +446,46 @@ export default function NewBatchPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
+      {/* Header */}
       <div>
         <Link
           href="/dashboard/operator"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[#64748B] transition hover:text-[#3E7C8A]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[var(--muted)] transition hover:text-[var(--secondary)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard
         </Link>
 
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-[#E5EFF2] p-3">
-            <Sprout className="h-7 w-7 text-[#3E7C8A]" />
+          <div className="rounded-2xl bg-[var(--surface-blue)] p-3">
+            <Sprout className="h-7 w-7 text-[var(--secondary)]" />
           </div>
 
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#3E7C8A]">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--secondary)]">
               Operator Workspace
             </p>
-            <h1 className="mt-1 text-3xl font-bold text-[#203B59]">
+            <h1 className="mt-1 text-3xl font-bold text-[var(--foreground)]">
               Add Harvest Batch
             </h1>
           </div>
         </div>
 
-        <p className="mt-4 text-sm leading-6 text-[#64748B]">
+        <p className="mt-4 text-sm leading-6 text-[var(--muted)]">
           Share your upcoming harvest with buyers. Provide accurate
           crop, harvest, quantity, and pricing information.
         </p>
       </div>
 
+      {/* Verification notice */}
       {!isVerified && (
-        <div className="flex gap-3 rounded-2xl border border-[#F2BD55] bg-[#FFF8E8] p-5">
-          <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#B58A35]" />
+        <div className="flex gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+          <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
-            <h2 className="font-semibold text-[#203B59]">
+            <h2 className="font-semibold text-[var(--foreground)]">
               Verification Required
             </h2>
-            <p className="mt-1 text-sm leading-6 text-[#64748B]">
+            <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
               Your account is waiting for admin verification.
               You cannot create harvest batches until your account
               has been verified.
@@ -487,37 +494,37 @@ export default function NewBatchPage() {
         </div>
       )}
 
+      {/* Error */}
       {error && (
-        <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
           <AlertCircle className="h-5 w-5 shrink-0" />
           <p>{error}</p>
         </div>
       )}
 
+      {/* Success */}
       {success && (
-        <div className="flex gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+        <div className="flex gap-3 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-700 dark:text-green-400">
           <CheckCircle2 className="h-5 w-5 shrink-0" />
           <p>{success}</p>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-7">
-        <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm sm:p-8">
+        {/* Crop Information */}
+        <section className={sectionClass}>
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-[#203B59]">
+            <h2 className="text-xl font-bold text-[var(--foreground)]">
               Crop Information
             </h2>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Select the crop you are planning to harvest.
             </p>
           </div>
 
           <div className="space-y-5">
             <div>
-              <label
-                htmlFor="cropId"
-                className="mb-2 block text-sm font-semibold text-[#263448]"
-              >
+              <label htmlFor="cropId" className={labelClass}>
                 Select Crop <span className="text-red-500">*</span>
               </label>
 
@@ -543,7 +550,7 @@ export default function NewBatchPage() {
                 }}
                 disabled={loadingCrops || !isVerified}
                 required
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm text-[#263448] outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               >
                 <option value="">
                   {loadingCrops
@@ -559,14 +566,14 @@ export default function NewBatchPage() {
               </select>
 
               {!loadingCrops && crops.length === 0 && (
-                <p className="mt-2 text-xs text-amber-600">
+                <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
                   No active crops are available. Please contact the admin.
                 </p>
               )}
             </div>
 
             {selectedCrop && (
-              <div className="flex items-center gap-4 rounded-xl bg-[#E5EFF2]/60 p-4">
+              <div className="flex items-center gap-4 rounded-xl bg-[var(--surface-secondary)] p-4">
                 {selectedCrop.image ? (
                   <img
                     src={selectedCrop.image}
@@ -574,16 +581,16 @@ export default function NewBatchPage() {
                     className="h-16 w-16 rounded-xl object-cover"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#E5EFF2]">
-                    <Sprout className="h-7 w-7 text-[#3E7C8A]" />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[var(--surface-blue)]">
+                    <Sprout className="h-7 w-7 text-[var(--secondary)]" />
                   </div>
                 )}
 
                 <div>
-                  <p className="font-semibold text-[#203B59]">
+                  <p className="font-semibold text-[var(--foreground)]">
                     {selectedCrop.name}
                   </p>
-                  <p className="text-sm text-[#64748B]">
+                  <p className="text-sm text-[var(--muted)]">
                     {selectedCrop.category}
                     {selectedCrop.season
                       ? ` · ${selectedCrop.season}`
@@ -594,10 +601,7 @@ export default function NewBatchPage() {
             )}
 
             <div>
-              <label
-                htmlFor="title"
-                className="mb-2 block text-sm font-semibold text-[#263448]"
-              >
+              <label htmlFor="title" className={labelClass}>
                 Batch Title <span className="text-red-500">*</span>
               </label>
               <input
@@ -611,22 +615,22 @@ export default function NewBatchPage() {
                 required
                 maxLength={100}
                 disabled={!isVerified}
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               />
             </div>
 
             {/* AI Description Generator */}
-            <div className="rounded-2xl border border-[#DCE5E8] bg-[#F8FAFA] p-5 sm:p-6">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-[#E5EFF2] p-2.5">
-                  <Sparkles className="h-5 w-5 text-[#3E7C8A]" />
+                <div className="rounded-xl bg-[var(--surface-blue)] p-2.5">
+                  <Sparkles className="h-5 w-5 text-[var(--secondary)]" />
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-[#203B59]">
+                  <h3 className="font-bold text-[var(--foreground)]">
                     AI Batch Description Writer
                   </h3>
-                  <p className="mt-1 text-sm leading-6 text-[#64748B]">
+                  <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
                     Let KrishiHaat AI create a professional harvest
                     description using your selected crop and details.
                     You can edit the generated description afterward.
@@ -636,10 +640,7 @@ export default function NewBatchPage() {
 
               <div className="mt-5 space-y-4">
                 <div>
-                  <label
-                    htmlFor="quality"
-                    className="mb-2 block text-sm font-semibold text-[#263448]"
-                  >
+                  <label htmlFor="quality" className={labelClass}>
                     Harvest Quality Details
                     <span className="ml-1 text-red-500">*</span>
                   </label>
@@ -655,21 +656,18 @@ export default function NewBatchPage() {
                     rows={3}
                     maxLength={500}
                     disabled={!isVerified || generatingDescription}
-                    className="w-full resize-y rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                    className={`${inputClass} resize-y`}
                   />
 
-                  <p className="mt-1 text-right text-xs text-[#94A3B8]">
+                  <p className="mt-1 text-right text-xs text-[var(--muted)]">
                     {quality.length}/500
                   </p>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="keywords"
-                    className="mb-2 block text-sm font-semibold text-[#263448]"
-                  >
+                  <label htmlFor="keywords" className={labelClass}>
                     Additional Keywords
-                    <span className="ml-1 font-normal text-[#94A3B8]">
+                    <span className="ml-1 font-normal text-[var(--muted)]">
                       (Optional)
                     </span>
                   </label>
@@ -685,10 +683,10 @@ export default function NewBatchPage() {
                     placeholder="e.g. Sweet, juicy, seasonal harvest"
                     maxLength={300}
                     disabled={!isVerified || generatingDescription}
-                    className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                    className={inputClass}
                   />
 
-                  <p className="mt-1 text-right text-xs text-[#94A3B8]">
+                  <p className="mt-1 text-right text-xs text-[var(--muted)]">
                     {keywords.length}/300
                   </p>
                 </div>
@@ -696,7 +694,7 @@ export default function NewBatchPage() {
                 {aiError && (
                   <div
                     role="alert"
-                    className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                    className="flex gap-2 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400"
                   >
                     <AlertCircle className="h-5 w-5 shrink-0" />
                     <p>{aiError}</p>
@@ -727,7 +725,7 @@ export default function NewBatchPage() {
                   )}
                 </button>
 
-                <p className="text-xs leading-5 text-[#94A3B8]">
+                <p className="text-xs leading-5 text-[var(--muted)]">
                   AI-generated content may need corrections. Always
                   review the description to ensure it accurately
                   represents your harvest. Availability may depend
@@ -737,10 +735,7 @@ export default function NewBatchPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="description"
-                className="mb-2 block text-sm font-semibold text-[#263448]"
-              >
+              <label htmlFor="description" className={labelClass}>
                 Description <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -754,9 +749,9 @@ export default function NewBatchPage() {
                 rows={4}
                 maxLength={1000}
                 disabled={!isVerified}
-                className="w-full resize-y rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={`${inputClass} resize-y`}
               />
-              <p className="mt-1 text-right text-xs text-[#94A3B8]">
+              <p className="mt-1 text-right text-xs text-[var(--muted)]">
                 {form.description.length}/1000
               </p>
             </div>
@@ -764,9 +759,9 @@ export default function NewBatchPage() {
             <div>
               <label
                 htmlFor="image"
-                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#263448]"
+                className={`${labelClass} flex items-center gap-2`}
               >
-                <ImagePlus className="h-4 w-4 text-[#3E7C8A]" />
+                <ImagePlus className="h-4 w-4 text-[var(--secondary)]" />
                 Batch Image URL
               </label>
               <input
@@ -778,21 +773,22 @@ export default function NewBatchPage() {
                 }
                 placeholder="https://example.com/harvest-image.jpg"
                 disabled={!isVerified}
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               />
-              <p className="mt-2 text-xs text-[#94A3B8]">
+              <p className="mt-2 text-xs text-[var(--muted)]">
                 Optional. If left empty, the selected crop's image will be used.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm sm:p-8">
+        {/* Harvest Details */}
+        <section className={sectionClass}>
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-[#203B59]">
+            <h2 className="text-xl font-bold text-[var(--foreground)]">
               Harvest Details
             </h2>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Tell buyers when and how much you expect to harvest.
             </p>
           </div>
@@ -801,9 +797,9 @@ export default function NewBatchPage() {
             <div>
               <label
                 htmlFor="harvestDate"
-                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#263448]"
+                className={`${labelClass} flex items-center gap-2`}
               >
-                <CalendarDays className="h-4 w-4 text-[#3E7C8A]" />
+                <CalendarDays className="h-4 w-4 text-[var(--secondary)]" />
                 Harvest Date <span className="text-red-500">*</span>
               </label>
               <input
@@ -816,16 +812,16 @@ export default function NewBatchPage() {
                 }
                 required
                 disabled={!isVerified}
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               />
             </div>
 
             <div>
               <label
                 htmlFor="totalKg"
-                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#263448]"
+                className={`${labelClass} flex items-center gap-2`}
               >
-                <Package className="h-4 w-4 text-[#3E7C8A]" />
+                <Package className="h-4 w-4 text-[var(--secondary)]" />
                 Total Quantity (kg) <span className="text-red-500">*</span>
               </label>
               <input
@@ -840,16 +836,16 @@ export default function NewBatchPage() {
                 placeholder="e.g. 500"
                 required
                 disabled={!isVerified}
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               />
             </div>
 
             <div>
               <label
                 htmlFor="minOrderKg"
-                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#263448]"
+                className={`${labelClass} flex items-center gap-2`}
               >
-                <Scale className="h-4 w-4 text-[#3E7C8A]" />
+                <Scale className="h-4 w-4 text-[var(--secondary)]" />
                 Minimum Order (kg) <span className="text-red-500">*</span>
               </label>
               <input
@@ -864,18 +860,19 @@ export default function NewBatchPage() {
                 placeholder="e.g. 5"
                 required
                 disabled={!isVerified}
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               />
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E5EFF2] bg-white p-6 shadow-sm sm:p-8">
+        {/* Pricing & Delivery */}
+        <section className={sectionClass}>
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-[#203B59]">
+            <h2 className="text-xl font-bold text-[var(--foreground)]">
               Pricing & Delivery
             </h2>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Set your selling price and delivery charge.
             </p>
           </div>
@@ -884,9 +881,9 @@ export default function NewBatchPage() {
             <div>
               <label
                 htmlFor="pricePerKg"
-                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#263448]"
+                className={`${labelClass} flex items-center gap-2`}
               >
-                <Wallet className="h-4 w-4 text-[#3E7C8A]" />
+                <Wallet className="h-4 w-4 text-[var(--secondary)]" />
                 Price per Kg (৳) <span className="text-red-500">*</span>
               </label>
               <input
@@ -901,16 +898,16 @@ export default function NewBatchPage() {
                 placeholder="e.g. 80"
                 required
                 disabled={!isVerified}
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               />
             </div>
 
             <div>
               <label
                 htmlFor="deliveryCharge"
-                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#263448]"
+                className={`${labelClass} flex items-center gap-2`}
               >
-                <Truck className="h-4 w-4 text-[#3E7C8A]" />
+                <Truck className="h-4 w-4 text-[var(--secondary)]" />
                 Delivery Charge (৳)
               </label>
               <input
@@ -924,9 +921,9 @@ export default function NewBatchPage() {
                 }
                 placeholder="e.g. 100"
                 disabled={!isVerified}
-                className="w-full rounded-xl border border-[#DCE5E8] bg-[#F8FAFA] px-4 py-3 text-sm outline-none transition focus:border-[#3E7C8A] focus:ring-2 focus:ring-[#3E7C8A]/10 disabled:opacity-60"
+                className={inputClass}
               />
-              <p className="mt-2 text-xs text-[#94A3B8]">
+              <p className="mt-2 text-xs text-[var(--muted)]">
                 Enter 0 if delivery is free.
               </p>
             </div>
@@ -946,10 +943,11 @@ export default function NewBatchPage() {
           </div>
         </section>
 
+        {/* Form Actions */}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Link
             href="/dashboard/operator"
-            className="rounded-xl border border-[#DCE5E8] bg-white px-6 py-3 text-center text-sm font-semibold text-[#64748B] transition hover:bg-[#F3F6F5]"
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-3 text-center text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-secondary)]"
           >
             Cancel
           </Link>

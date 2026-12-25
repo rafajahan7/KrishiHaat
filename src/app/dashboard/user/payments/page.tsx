@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -34,13 +35,13 @@ interface Payment {
 function getStatusStyle(status: string) {
   switch (status) {
     case "VALID":
-      return "bg-teal-50 text-teal-700";
+      return "bg-teal-500/10 text-teal-600 dark:text-teal-400";
     case "FAILED":
-      return "bg-red-50 text-red-700";
+      return "bg-red-500/10 text-red-600 dark:text-red-400";
     case "CANCELLED":
-      return "bg-slate-100 text-slate-600";
+      return "bg-slate-500/10 text-slate-600 dark:text-slate-400";
     default:
-      return "bg-amber-50 text-amber-700";
+      return "bg-amber-500/10 text-amber-600 dark:text-amber-400";
   }
 }
 
@@ -150,7 +151,10 @@ export default function UserPaymentsPage() {
   if (isPending || loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="animate-spin text-[#3E7C8A]" size={32} />
+        <Loader2
+          className="animate-spin text-[var(--secondary)]"
+          size={32}
+        />
       </div>
     );
   }
@@ -159,28 +163,28 @@ export default function UserPaymentsPage() {
     <div className="mx-auto max-w-7xl space-y-7">
       <Link
         href="/dashboard/user"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#3E7C8A] hover:text-[#203B59]"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--secondary)] transition hover:text-[var(--primary)]"
       >
         <ArrowLeft size={17} />
         Back to Dashboard
       </Link>
 
       <div>
-        <p className="text-sm font-semibold uppercase tracking-widest text-[#3E7C8A]">
+        <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
           Buyer Workspace
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
+        <h1 className="mt-2 text-3xl font-bold text-[var(--primary)]">
           Payment History
         </h1>
 
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-[var(--muted)]">
           Review your harvest payment transactions.
         </p>
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
           <p>{error}</p>
 
           <button
@@ -193,18 +197,18 @@ export default function UserPaymentsPage() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-[#E5EFF2] p-3 text-[#3E7C8A]">
+          <div className="rounded-xl bg-[var(--surface-blue)] p-3 text-[var(--secondary)]">
             <Wallet size={24} />
           </div>
 
           <div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[var(--muted)]">
               Total Successful Payments
             </p>
 
-            <p className="mt-1 text-3xl font-bold text-[#203B59]">
+            <p className="mt-1 text-3xl font-bold text-[var(--primary)]">
               ৳{Number(totalValidPayments).toLocaleString("en-BD")}
             </p>
           </div>
@@ -212,16 +216,16 @@ export default function UserPaymentsPage() {
       </div>
 
       {payments.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9D9DE] bg-white px-6 py-16 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E5EFF2] text-[#3E7C8A]">
+        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--surface-blue)] text-[var(--secondary)]">
             <Receipt size={30} />
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-[#203B59]">
+          <h2 className="mt-5 text-xl font-bold text-[var(--primary)]">
             No payment records yet
           </h2>
 
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--muted)]">
             Your payment transactions will appear here once payments are
             processed.
           </p>
@@ -236,10 +240,10 @@ export default function UserPaymentsPage() {
       ) : (
         <>
           {/* Desktop payment table */}
-          <div className="hidden overflow-hidden rounded-2xl border border-[#DCE5E8] bg-white shadow-sm md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-[#F3F6F5] text-xs uppercase tracking-wider text-slate-500">
+                <thead className="bg-[var(--surface-secondary)] text-xs uppercase tracking-wider text-[var(--muted)]">
                   <tr>
                     <th className="px-6 py-4">Crop / Batch</th>
                     <th className="px-6 py-4">Transaction ID</th>
@@ -250,30 +254,33 @@ export default function UserPaymentsPage() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#E8EEF0]">
+                <tbody className="divide-y divide-[var(--border)]">
                   {payments.map((payment) => (
-                    <tr key={payment._id} className="hover:bg-[#F8FAFA]">
+                    <tr
+                      key={payment._id}
+                      className="transition hover:bg-[var(--surface-secondary)]"
+                    >
                       <td className="px-6 py-5">
-                        <p className="font-semibold text-[#203B59]">
+                        <p className="font-semibold text-[var(--primary)]">
                           {payment.cropName || "Harvest purchase"}
                         </p>
 
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-[var(--muted)]">
                           {payment.batchId || "—"}
                         </p>
                       </td>
 
                       <td className="px-6 py-5">
-                        <p className="font-mono text-xs text-slate-600">
+                        <p className="font-mono text-xs text-[var(--foreground)]">
                           {payment.tranId}
                         </p>
                       </td>
 
-                      <td className="px-6 py-5 font-bold text-[#203B59]">
+                      <td className="px-6 py-5 font-bold text-[var(--primary)]">
                         ৳{Number(payment.amount).toLocaleString("en-BD")}
                       </td>
 
-                      <td className="px-6 py-5 text-sm text-slate-600">
+                      <td className="px-6 py-5 text-sm text-[var(--foreground)]">
                         {payment.method || payment.cardType || "Not available"}
                       </td>
 
@@ -288,7 +295,7 @@ export default function UserPaymentsPage() {
                         </span>
                       </td>
 
-                      <td className="px-6 py-5 text-sm text-slate-500">
+                      <td className="px-6 py-5 text-sm text-[var(--muted)]">
                         {formatDate(payment.createdAt)}
                       </td>
                     </tr>
@@ -303,15 +310,15 @@ export default function UserPaymentsPage() {
             {payments.map((payment) => (
               <article
                 key={payment._id}
-                className="rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#3E7C8A]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--secondary)]">
                       {payment.cropName || "Harvest purchase"}
                     </p>
 
-                    <p className="mt-1 break-all font-mono text-xs text-slate-500">
+                    <p className="mt-1 break-all font-mono text-xs text-[var(--muted)]">
                       {payment.tranId}
                     </p>
                   </div>
@@ -328,18 +335,18 @@ export default function UserPaymentsPage() {
 
                 <div className="mt-5 flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs text-slate-400">Amount</p>
+                    <p className="text-xs text-[var(--muted)]">Amount</p>
 
-                    <p className="mt-1 text-xl font-bold text-[#203B59]">
+                    <p className="mt-1 text-xl font-bold text-[var(--primary)]">
                       ৳{Number(payment.amount).toLocaleString("en-BD")}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-[var(--muted)]">
                       {payment.method || payment.cardType || "Method unavailable"}
                     </p>
                   </div>
 
-                  <p className="flex items-center gap-1 text-xs text-slate-500">
+                  <p className="flex items-center gap-1 text-xs text-[var(--muted)]">
                     <CalendarDays size={14} />
                     {formatDate(payment.createdAt)}
                   </p>

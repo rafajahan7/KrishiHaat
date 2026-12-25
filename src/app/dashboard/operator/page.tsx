@@ -124,7 +124,7 @@ export default function OperatorDashboardPage() {
   if (isPending || loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#3E7C8A]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--secondary)]" />
       </div>
     );
   }
@@ -133,30 +133,30 @@ export default function OperatorDashboardPage() {
     <div className="space-y-8">
       {/* Page heading */}
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#3E7C8A]">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
           Operator Workspace
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold text-[#203B59]">
+        <h1 className="mt-2 text-3xl font-bold text-[var(--primary)]">
           Welcome, {session?.user?.name || "Operator"}!
         </h1>
 
-        <p className="mt-2 text-sm text-[#64748B]">
+        <p className="mt-2 text-sm text-[var(--muted)]">
           Manage your harvest batches and keep track of your sales.
         </p>
       </div>
 
       {/* Verification notice */}
       {session?.user?.isVerified !== true && (
-        <div className="flex gap-3 rounded-2xl border border-[#F2BD55] bg-[#FFF8E8] p-5">
-          <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#B58A35]" />
+        <div className="flex gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+          <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600 dark:text-amber-400" />
 
           <div>
-            <h2 className="font-semibold text-[#203B59]">
+            <h2 className="font-semibold text-[var(--primary)]">
               Verification Pending
             </h2>
 
-            <p className="mt-1 text-sm leading-6 text-[#64748B]">
+            <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
               Your operator account is waiting for admin verification.
               You can create harvest batches after your account has been verified.
             </p>
@@ -166,14 +166,14 @@ export default function OperatorDashboardPage() {
 
       {/* Error message */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
           {error}
         </div>
       )}
 
       {/* Statistics */}
       <div>
-        <h2 className="mb-4 text-xl font-bold text-[#203B59]">
+        <h2 className="mb-4 text-xl font-bold text-[var(--primary)]">
           Your Performance
         </h2>
 
@@ -184,23 +184,23 @@ export default function OperatorDashboardPage() {
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-[#E5EFF2] bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <div className="rounded-xl bg-[#E5EFF2] p-3">
-                    <Icon className="h-6 w-6 text-[#3E7C8A]" />
+                  <div className="rounded-xl bg-[var(--surface-blue)] p-3">
+                    <Icon className="h-6 w-6 text-[var(--secondary)]" />
                   </div>
                 </div>
 
-                <p className="mt-5 text-sm font-medium text-[#64748B]">
+                <p className="mt-5 text-sm font-medium text-[var(--muted)]">
                   {item.title}
                 </p>
 
-                <p className="mt-1 text-2xl font-bold text-[#203B59]">
+                <p className="mt-1 text-2xl font-bold text-[var(--primary)]">
                   {item.value}
                 </p>
 
-                <p className="mt-2 text-xs text-[#94A3B8]">
+                <p className="mt-2 text-xs text-[var(--muted)]">
                   {item.description}
                 </p>
               </div>
@@ -211,7 +211,7 @@ export default function OperatorDashboardPage() {
 
       {/* Quick actions */}
       <div>
-        <h2 className="mb-4 text-xl font-bold text-[#203B59]">
+        <h2 className="mb-4 text-xl font-bold text-[var(--primary)]">
           Quick Actions
         </h2>
 
@@ -239,23 +239,23 @@ export default function OperatorDashboardPage() {
 
           <Link
             href="/dashboard/operator/my-batches"
-            className="group flex items-center justify-between rounded-2xl border border-[#E5EFF2] bg-white p-6 transition hover:border-[#3E7C8A]"
+            className="group flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--secondary)]"
           >
             <div>
-              <div className="mb-3 inline-flex rounded-xl bg-[#E5EFF2] p-3">
-                <Package className="h-6 w-6 text-[#3E7C8A]" />
+              <div className="mb-3 inline-flex rounded-xl bg-[var(--surface-blue)] p-3">
+                <Package className="h-6 w-6 text-[var(--secondary)]" />
               </div>
 
-              <h3 className="text-lg font-semibold text-[#203B59]">
+              <h3 className="text-lg font-semibold text-[var(--primary)]">
                 Manage My Batches
               </h3>
 
-              <p className="mt-1 text-sm text-[#64748B]">
+              <p className="mt-1 text-sm text-[var(--muted)]">
                 View and manage your harvest listings.
               </p>
             </div>
 
-            <ArrowRight className="h-6 w-6 text-[#3E7C8A] transition group-hover:translate-x-1" />
+            <ArrowRight className="h-6 w-6 text-[var(--secondary)] transition group-hover:translate-x-1" />
           </Link>
         </div>
       </div>

@@ -6,6 +6,8 @@
 ================================= */
 
 :root {
+  color-scheme: light;
+
   --primary: #203B59;
   --secondary: #3E7C8A;
   --accent: #F2BD55;
@@ -18,10 +20,36 @@
   --muted: #718096;
   --border: #DFE7E9;
 
+  --surface: #FFFFFF;
+  --surface-secondary: #F8FAFA;
+
   --radius-card: 16px;
   --radius-button: 10px;
 
   --container-width: 1280px;
+}
+
+/* =================================
+   DARK THEME
+================================= */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #A9C8E8;
+  --secondary: #75B5C2;
+  --accent: #F2BD55;
+  --surface-blue: #263C50;
+  --background: #111C29;
+  --foreground: #E5EDF5;
+  --coral: #F08B7F;
+  --white: #FFFFFF;
+
+  --muted: #A0AEC0;
+  --border: #344659;
+
+  --surface: #1B2A3A;
+  --surface-secondary: #223448;
 }
 
 @theme inline {
@@ -55,6 +83,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 button,
@@ -125,7 +154,7 @@ button {
   gap: 9px;
   padding: 13px 22px;
   background: var(--accent);
-  color: var(--primary);
+  color: #203B59;
   border: 1px solid var(--accent);
   border-radius: var(--radius-button);
   font-size: 14px;
@@ -156,7 +185,24 @@ button {
 
 .btn-secondary:hover {
   background: var(--primary);
-  color: var(--white);
+  color: var(--background);
+}
+
+/* =================================
+   FORM ELEMENTS
+================================= */
+
+input,
+textarea,
+select {
+  color: var(--foreground);
+  background-color: var(--surface);
+  border-color: var(--border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
 }
 
 /* =================================
