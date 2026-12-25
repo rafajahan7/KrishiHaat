@@ -42,7 +42,14 @@ const regions = [
 
 export default function HarvestRegions() {
   return (
-    <section id="about" className="section-padding bg-[#203B59]">
+    <section
+      id="about"
+      className="section-padding"
+      style={{
+        backgroundColor: "var(--surface)",
+        color: "var(--foreground)",
+      }}
+    >
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 25 }}
@@ -52,15 +59,24 @@ export default function HarvestRegions() {
           className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
           <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#F2BD55]">
+            <span
+              className="text-xs font-bold uppercase tracking-[0.2em]"
+              style={{ color: "var(--secondary)" }}
+            >
               A country rich in harvests
             </span>
 
-            <h2 className="heading-font mt-4 text-4xl leading-tight text-white sm:text-5xl">
+            <h2
+              className="heading-font mt-4 text-4xl leading-tight sm:text-5xl"
+              style={{ color: "var(--foreground)" }}
+            >
               Every Region Has a Story to Grow.
             </h2>
 
-            <p className="mt-5 max-w-xl text-sm leading-8 text-[#D3E0E8]">
+            <p
+              className="mt-5 max-w-xl text-sm leading-8"
+              style={{ color: "var(--muted)" }}
+            >
               From the mango orchards of Rajshahi to the pineapple gardens of
               Madhupur, discover the seasonal produce that makes Bangladesh
               special.
@@ -69,7 +85,8 @@ export default function HarvestRegions() {
 
           <Link
             href="/batches"
-            className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-[#F2BD55] transition-colors hover:text-white"
+            className="inline-flex shrink-0 items-center gap-2 text-sm font-bold transition-colors hover:opacity-75"
+            style={{ color: "var(--secondary)" }}
           >
             Explore Harvests
             <ArrowUpRight size={18} />
@@ -84,7 +101,8 @@ export default function HarvestRegions() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.55, delay: index * 0.1 }}
-              className="group relative h-[390px] overflow-hidden rounded-2xl bg-[#3E7C8A]"
+              className="group relative h-[390px] overflow-hidden rounded-2xl"
+              style={{ backgroundColor: "var(--surface-blue)" }}
             >
               <div
                 className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
@@ -127,8 +145,11 @@ export default function HarvestRegions() {
           ))}
         </div>
 
-        <div className="mt-12 border-t border-white/15 pt-7 text-center">
-          <p className="text-sm text-[#D3E0E8]">
+        <div
+          className="mt-12 border-t pt-7 text-center"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <p className="text-sm" style={{ color: "var(--muted)" }}>
             Celebrating the farmers, fields, and seasonal abundance of
             Bangladesh.
           </p>

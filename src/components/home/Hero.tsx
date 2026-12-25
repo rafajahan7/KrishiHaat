@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -7,7 +8,10 @@ import { ArrowRight, MapPin, Sprout } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[#F3F6F5]">
+    <section
+      className="relative overflow-hidden"
+      style={{ backgroundColor: "var(--background)" }}
+    >
       <div className="container grid min-h-[650px] items-center gap-12 py-16 lg:grid-cols-[1fr_1fr] lg:py-20">
         {/* Left Content */}
         <motion.div
@@ -16,19 +20,36 @@ export default function Hero() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="relative z-10"
         >
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#D5E2E5] bg-white px-4 py-2">
-            <Sprout size={16} className="text-[#3E7C8A]" />
-            <span className="text-xs font-semibold tracking-wide text-[#3E7C8A]">
+          <div
+            className="mb-7 inline-flex items-center gap-2 rounded-full border px-4 py-2"
+            style={{
+              borderColor: "var(--border)",
+              backgroundColor: "var(--surface)",
+            }}
+          >
+            <Sprout size={16} style={{ color: "var(--secondary)" }} />
+            <span
+              className="text-xs font-semibold tracking-wide"
+              style={{ color: "var(--secondary)" }}
+            >
               FROM BANGLADESH'S FARMS TO YOUR HOME
             </span>
           </div>
 
-          <h1 className="heading-font max-w-[650px] text-[43px] leading-[1.13] tracking-tight text-[#203B59] sm:text-5xl lg:text-[62px]">
+          <h1
+            className="heading-font max-w-[650px] text-[43px] leading-[1.13] tracking-tight sm:text-5xl lg:text-[62px]"
+            style={{ color: "var(--foreground)" }}
+          >
             Pre-order This Season's Harvest,
-            <span className="text-[#3E7C8A]"> Straight From the Farmer.</span>
+            <span style={{ color: "var(--secondary)" }}>
+              {" "}Straight From the Farmer.
+            </span>
           </h1>
 
-          <p className="mt-7 max-w-[510px] text-[15px] leading-8 text-[#718096] sm:text-base">
+          <p
+            className="mt-7 max-w-[510px] text-[15px] leading-8 sm:text-base"
+            style={{ color: "var(--muted)" }}
+          >
             Discover seasonal produce from verified farmer groups across
             Bangladesh. Reserve your harvest early, pay securely, and enjoy
             fresher food with a more direct connection to the people who grow it.
@@ -45,17 +66,20 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[#DFE7E9] pt-7">
+          <div
+            className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t pt-7"
+            style={{ borderColor: "var(--border)" }}
+          >
             <div className="flex items-center gap-2">
-              <MapPin size={17} className="text-[#3E7C8A]" />
-              <span className="text-sm text-[#526477]">
+              <MapPin size={17} style={{ color: "var(--secondary)" }} />
+              <span className="text-sm" style={{ color: "var(--foreground)" }}>
                 Harvests across Bangladesh
               </span>
             </div>
 
             <div className="flex items-center gap-2">
-              <Sprout size={17} className="text-[#3E7C8A]" />
-              <span className="text-sm text-[#526477]">
+              <Sprout size={17} style={{ color: "var(--secondary)" }} />
+              <span className="text-sm" style={{ color: "var(--foreground)" }}>
                 Seasonal farm produce
               </span>
             </div>
@@ -69,7 +93,10 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.15 }}
           className="relative mx-auto w-full max-w-[570px]"
         >
-          <div className="relative aspect-[4/4.5] overflow-hidden rounded-[28px] bg-[#E5EFF2]">
+          <div
+            className="relative aspect-[4/4.5] overflow-hidden rounded-[28px]"
+            style={{ backgroundColor: "var(--surface-blue)" }}
+          >
             <Image
               src="/images/hero-farm.jpg"
               alt="Fresh seasonal produce being harvested on a farm in Bangladesh"
@@ -87,15 +114,22 @@ export default function Hero() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.8 }}
-            className="absolute -bottom-5 -left-3 rounded-2xl border border-[#DFE7E9] bg-white p-5 shadow-xl sm:-left-8"
+            className="absolute -bottom-5 -left-3 rounded-2xl border p-5 shadow-xl sm:-left-8"
+            style={{
+              borderColor: "var(--border)",
+              backgroundColor: "var(--surface)",
+            }}
           >
-            <p className="text-xs font-medium text-[#718096]">
+            <p className="text-xs font-medium" style={{ color: "var(--muted)" }}>
               A better way to buy
             </p>
-            <p className="mt-1 text-lg font-bold text-[#203B59]">
+            <p
+              className="mt-1 text-lg font-bold"
+              style={{ color: "var(--foreground)" }}
+            >
               Farm to Home
             </p>
-            <p className="mt-1 text-xs text-[#3E7C8A]">
+            <p className="mt-1 text-xs" style={{ color: "var(--secondary)" }}>
               Connected through every harvest
             </p>
           </motion.div>

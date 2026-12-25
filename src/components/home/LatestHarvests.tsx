@@ -57,7 +57,10 @@ export default function LatestHarvests() {
   }, []);
 
   return (
-    <section className="section-padding bg-white">
+    <section
+      className="section-padding"
+      style={{ backgroundColor: "var(--background)" }}
+    >
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 25 }}
@@ -67,7 +70,10 @@ export default function LatestHarvests() {
           className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end"
         >
           <div className="max-w-xl">
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#3E7C8A]">
+            <span
+              className="text-xs font-bold uppercase tracking-[0.18em]"
+              style={{ color: "var(--secondary)" }}
+            >
               Fresh from the fields
             </span>
 
@@ -83,7 +89,8 @@ export default function LatestHarvests() {
 
           <Link
             href="/batches"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#203B59] transition-colors hover:text-[#3E7C8A]"
+            className="inline-flex items-center gap-2 text-sm font-bold transition-colors"
+            style={{ color: "var(--primary)" }}
           >
             Explore All Harvests
             <ArrowRight size={17} />
@@ -92,7 +99,10 @@ export default function LatestHarvests() {
 
         {loading ? (
           <div className="flex min-h-60 items-center justify-center">
-            <div className="flex items-center gap-3 text-[#3E7C8A]">
+            <div
+              className="flex items-center gap-3"
+              style={{ color: "var(--secondary)" }}
+            >
               <Loader2 className="h-6 w-6 animate-spin" />
               <span className="text-sm font-medium">
                 Loading latest harvests...
@@ -100,15 +110,30 @@ export default function LatestHarvests() {
             </div>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-6 py-10 text-center">
-            <p className="text-sm font-medium text-red-600">{error}</p>
+          <div
+            className="rounded-xl border px-6 py-10 text-center"
+            style={{
+              borderColor: "var(--border)",
+              backgroundColor: "var(--surface)",
+            }}
+          >
+            <p className="text-sm font-medium text-red-500">{error}</p>
           </div>
         ) : batches.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 px-6 py-12 text-center">
-            <p className="font-semibold text-[#203B59]">
+          <div
+            className="rounded-xl border border-dashed px-6 py-12 text-center"
+            style={{
+              borderColor: "var(--border)",
+              backgroundColor: "var(--surface)",
+            }}
+          >
+            <p
+              className="font-semibold"
+              style={{ color: "var(--foreground)" }}
+            >
               No upcoming harvests available yet.
             </p>
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
               Please check back soon for fresh harvest opportunities.
             </p>
           </div>

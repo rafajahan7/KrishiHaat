@@ -81,14 +81,12 @@ function BatchesContent() {
 
   const queryString = searchParams.toString();
 
-  // Keep filter inputs synchronized with URL changes.
   useEffect(() => {
     setSearch(searchQuery);
     setCategory(selectedCategory);
     setDistrict(selectedDistrict);
   }, [searchQuery, selectedCategory, selectedDistrict]);
 
-  // Fetch batches using server-side pagination.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -142,7 +140,6 @@ function BatchesContent() {
     };
   }, [queryString, currentPage]);
 
-  // Navigate while preserving filters and sorting.
   const goToPage = (page: number) => {
     const safePage = Math.max(1, Math.min(totalPages, page));
 
@@ -162,7 +159,6 @@ function BatchesContent() {
     );
   };
 
-  // Apply filters and reset pagination.
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -192,7 +188,6 @@ function BatchesContent() {
     );
   };
 
-  // Sorting changes reset pagination.
   const handleSortChange = (value: SortOption) => {
     const params = new URLSearchParams(queryString);
 
@@ -212,7 +207,6 @@ function BatchesContent() {
     );
   };
 
-  // Clear all filters.
   const clearFilters = () => {
     setSearch("");
     setCategory("");
@@ -237,75 +231,126 @@ function BatchesContent() {
 
   return (
     <PublicLayout>
-      <main className="min-h-screen bg-[#F3F6F5]">
-        <section className="relative overflow-hidden bg-[#203B59] px-4 py-16 sm:px-6 lg:px-10">
-          <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[45px] border-white/5" />
+      <main
+        className="min-h-screen"
+        style={{ backgroundColor: "var(--background)" }}
+      >
+        {/* Hero */}
+        <section
+          className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-10"
+          style={{
+            backgroundColor: "var(--surface-blue)",
+            color: "var(--foreground)",
+          }}
+        >
+          <div
+            className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[45px]"
+            style={{ borderColor: "var(--border)", opacity: 0.45 }}
+          />
 
-          <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#3E7C8A]/20 blur-3xl" />
+          <div
+            className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full blur-3xl"
+            style={{
+              backgroundColor: "var(--secondary)",
+              opacity: 0.13,
+            }}
+          />
 
           <div className="relative mx-auto max-w-7xl">
-            <div className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wider text-[#F2BD55]">
+            <div
+              className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wider"
+              style={{ color: "var(--secondary)" }}
+            >
               <Sprout size={18} />
               FROM BANGLADESH'S FARMS TO YOUR HOME
             </div>
 
-            <h1 className="max-w-3xl font-serif text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
+            <h1
+              className="max-w-3xl font-serif text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl"
+              style={{ color: "var(--foreground)" }}
+            >
               Discover the next
-              <span className="text-[#F2BD55]">
+              <span style={{ color: "var(--secondary)" }}>
                 {" "}fresh harvest.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-white/75 sm:text-base">
+            <p
+              className="mt-5 max-w-2xl text-sm leading-7 sm:text-base"
+              style={{ color: "var(--muted)" }}
+            >
               Explore upcoming harvests from verified farming operators.
               Choose your favorite crops and pre-order directly from the source.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3 text-sm text-white/80">
-              <span className="rounded-full border border-white/20 px-4 py-2">
-                Farm-direct sourcing
-              </span>
-
-              <span className="rounded-full border border-white/20 px-4 py-2">
-                District-wise harvests
-              </span>
-
-              <span className="rounded-full border border-white/20 px-4 py-2">
-                Transparent pricing
-              </span>
+            <div
+              className="mt-8 flex flex-wrap gap-3 text-sm"
+              style={{ color: "var(--foreground)" }}
+            >
+              {[
+                "Farm-direct sourcing",
+                "District-wise harvests",
+                "Transparent pricing",
+              ].map((item) => (
+                <span
+                  key={item}
+                  className="rounded-full border px-4 py-2"
+                  style={{
+                    borderColor: "var(--border)",
+                    backgroundColor: "var(--surface)",
+                  }}
+                >
+                  {item}
+                </span>
+              ))}
             </div>
           </div>
         </section>
 
+        {/* Harvest collection */}
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-10">
           <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div>
-              <p className="mb-2 text-sm font-bold tracking-wider text-[#3E7C8A]">
+              <p
+                className="mb-2 text-sm font-bold tracking-wider"
+                style={{ color: "var(--secondary)" }}
+              >
                 THE HARVEST COLLECTION
               </p>
 
-              <h2 className="font-serif text-3xl font-bold text-[#203B59]">
+              <h2
+                className="font-serif text-3xl font-bold"
+                style={{ color: "var(--foreground)" }}
+              >
                 Available Harvests
               </h2>
 
-              <p className="mt-2 text-sm text-[#718096]">
+              <p
+                className="mt-2 text-sm"
+                style={{ color: "var(--muted)" }}
+              >
                 Find fresh produce and support farming communities.
               </p>
             </div>
 
-            <p className="text-sm font-semibold text-[#536477]">
+            <p
+              className="text-sm font-semibold"
+              style={{ color: "var(--secondary)" }}
+            >
               {loading
                 ? "Loading harvests..."
                 : `${total} harvests found`}
             </p>
           </div>
 
+          {/* Filters */}
           <form onSubmit={applyFilters} className="mb-8">
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="relative">
                 <Search
                   size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718096]"
+                  className="absolute left-4 top-1/2 -translate-y-1/2"
+                  style={{ color: "var(--muted)" }}
                 />
 
                 <input
@@ -313,7 +358,13 @@ function BatchesContent() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by harvest title or crop name..."
-                  className="w-full rounded-xl border border-[#DCE5E8] bg-white py-3.5 pl-12 pr-4 text-sm text-[#263448] outline-none transition focus:border-[#3E7C8A]"
+                  className="w-full rounded-xl border py-3.5 pl-12 pr-4 text-sm outline-none transition focus:border-[var(--secondary)]"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--foreground)",
+                    colorScheme: "light dark",
+                  }}
                 />
               </div>
 
@@ -322,7 +373,12 @@ function BatchesContent() {
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Filter by crop category (e.g. Fruit)"
-                className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3.5 text-sm text-[#263448] outline-none transition focus:border-[#3E7C8A]"
+                className="w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition focus:border-[var(--secondary)]"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  color: "var(--foreground)",
+                }}
               />
 
               <input
@@ -330,7 +386,12 @@ function BatchesContent() {
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
                 placeholder="Filter by district (e.g. Rajshahi)"
-                className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3.5 text-sm text-[#263448] outline-none transition focus:border-[#3E7C8A]"
+                className="w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition focus:border-[var(--secondary)]"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  color: "var(--foreground)",
+                }}
               />
 
               <select
@@ -338,7 +399,13 @@ function BatchesContent() {
                 onChange={(e) =>
                   handleSortChange(e.target.value as SortOption)
                 }
-                className="w-full rounded-xl border border-[#DCE5E8] bg-white px-4 py-3.5 text-sm font-semibold text-[#263448] outline-none focus:border-[#3E7C8A]"
+                className="w-full rounded-xl border px-4 py-3.5 text-sm font-semibold outline-none focus:border-[var(--secondary)]"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  color: "var(--foreground)",
+                  colorScheme: "light dark",
+                }}
               >
                 <option value="newest">Default: Newest Batches</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -350,7 +417,8 @@ function BatchesContent() {
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="submit"
-                className="flex items-center gap-2 rounded-xl bg-[#203B59] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A]"
+                className="flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition hover:opacity-85"
+                style={{ backgroundColor: "var(--secondary)" }}
               >
                 <Search size={17} />
                 Apply Filters
@@ -365,7 +433,12 @@ function BatchesContent() {
                   !category &&
                   !district
                 }
-                className="flex items-center gap-2 rounded-xl border border-[#DCE5E8] bg-white px-5 py-3 text-sm font-semibold text-[#536477] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  color: "var(--foreground)",
+                }}
               >
                 <X size={17} />
                 Clear Filters
@@ -373,38 +446,56 @@ function BatchesContent() {
             </div>
           </form>
 
+          {/* Error */}
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+            <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-5 text-sm text-red-600 dark:text-red-300">
               {error}
             </div>
           )}
 
+          {/* Loading */}
           {loading ? (
             <div className="flex min-h-64 items-center justify-center">
               <Loader2
                 size={34}
-                className="animate-spin text-[#3E7C8A]"
+                className="animate-spin"
+                style={{ color: "var(--secondary)" }}
               />
             </div>
           ) : !error && batches.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#DCE5E8] bg-white px-5 py-16 text-center">
+            /* Empty state */
+            <div
+              className="rounded-2xl border border-dashed px-5 py-16 text-center"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border)",
+              }}
+            >
               <PackageSearch
                 size={44}
-                className="mx-auto mb-4 text-[#3E7C8A]"
+                className="mx-auto mb-4"
+                style={{ color: "var(--secondary)" }}
               />
 
-              <h3 className="font-serif text-2xl font-bold text-[#203B59]">
+              <h3
+                className="font-serif text-2xl font-bold"
+                style={{ color: "var(--foreground)" }}
+              >
                 No harvests found
               </h3>
 
-              <p className="mt-2 text-sm text-[#718096]">
+              <p
+                className="mt-2 text-sm"
+                style={{ color: "var(--muted)" }}
+              >
                 Try another search or adjust your filters to discover
                 available harvests.
               </p>
 
               <button
                 onClick={clearFilters}
-                className="mt-5 rounded-xl bg-[#203B59] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3E7C8A]"
+                className="mt-5 rounded-xl px-5 py-3 text-sm font-semibold text-white transition hover:opacity-85"
+                style={{ backgroundColor: "var(--secondary)" }}
               >
                 Clear Filters
               </button>
@@ -412,6 +503,7 @@ function BatchesContent() {
           ) : (
             !error && (
               <>
+                {/* Harvest cards */}
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {batches.map((batch) => {
                     const isSoldOut = batch.availableKg <= 0;
@@ -419,9 +511,16 @@ function BatchesContent() {
                     return (
                       <article
                         key={batch._id}
-                        className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5E8] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                        className="flex h-full flex-col overflow-hidden rounded-2xl border shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                        style={{
+                          backgroundColor: "var(--surface)",
+                          borderColor: "var(--border)",
+                        }}
                       >
-                        <div className="relative h-52 overflow-hidden bg-[#E5EFF2]">
+                        <div
+                          className="relative h-52 overflow-hidden"
+                          style={{ backgroundColor: "var(--surface-blue)" }}
+                        >
                           {batch.image ? (
                             <img
                               src={batch.image}
@@ -432,12 +531,18 @@ function BatchesContent() {
                             <div className="flex h-full items-center justify-center">
                               <Sprout
                                 size={48}
-                                className="text-[#3E7C8A]"
+                                style={{ color: "var(--secondary)" }}
                               />
                             </div>
                           )}
 
-                          <span className="absolute left-3 top-3 rounded-full bg-[#F2BD55] px-3 py-1.5 text-xs font-bold text-[#203B59]">
+                          <span
+                            className="absolute left-3 top-3 rounded-full px-3 py-1.5 text-xs font-bold"
+                            style={{
+                              backgroundColor: "var(--accent)",
+                              color: "#203B59",
+                            }}
+                          >
                             {batch.category}
                           </span>
 
@@ -446,30 +551,51 @@ function BatchesContent() {
                               Sold Out
                             </span>
                           ) : (
-                            <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#203B59]">
+                            <span
+                              className="absolute bottom-3 right-3 rounded-full px-3 py-1.5 text-xs font-bold"
+                              style={{
+                                backgroundColor: "var(--surface)",
+                                color: "var(--foreground)",
+                              }}
+                            >
                               {batch.availableKg} kg available
                             </span>
                           )}
                         </div>
 
                         <div className="flex flex-1 flex-col p-5">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-[#3E7C8A]">
+                          <p
+                            className="text-xs font-semibold uppercase tracking-wide"
+                            style={{ color: "var(--secondary)" }}
+                          >
                             {batch.cropName}
                           </p>
 
-                          <h3 className="mt-2 font-serif text-xl font-bold text-[#203B59]">
+                          <h3
+                            className="mt-2 font-serif text-xl font-bold"
+                            style={{ color: "var(--foreground)" }}
+                          >
                             {batch.title}
                           </h3>
 
-                          <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#718096]">
+                          <p
+                            className="mt-2 line-clamp-2 text-sm leading-6"
+                            style={{ color: "var(--muted)" }}
+                          >
                             {batch.description}
                           </p>
 
-                          <div className="mt-5 space-y-3 border-t border-[#E5EFF2] pt-4 text-sm text-[#536477]">
+                          <div
+                            className="mt-5 space-y-3 border-t pt-4 text-sm"
+                            style={{
+                              borderColor: "var(--border)",
+                              color: "var(--muted)",
+                            }}
+                          >
                             <div className="flex items-center gap-2">
                               <MapPin
                                 size={16}
-                                className="text-[#3E7C8A]"
+                                style={{ color: "var(--secondary)" }}
                               />
                               {batch.district}
                               {batch.farmName && ` · ${batch.farmName}`}
@@ -478,7 +604,7 @@ function BatchesContent() {
                             <div className="flex items-center gap-2">
                               <CalendarDays
                                 size={16}
-                                className="text-[#3E7C8A]"
+                                style={{ color: "var(--secondary)" }}
                               />
                               Harvest date: {batch.harvestDate}
                             </div>
@@ -486,26 +612,36 @@ function BatchesContent() {
                             <div className="flex items-center gap-2">
                               <Weight
                                 size={16}
-                                className="text-[#3E7C8A]"
+                                style={{ color: "var(--secondary)" }}
                               />
                               Minimum order: {batch.minOrderKg} kg
                             </div>
                           </div>
 
-                          <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#E5EFF2] pt-5">
+                          <div
+                            className="mt-auto flex items-end justify-between gap-3 border-t pt-5"
+                            style={{ borderColor: "var(--border)" }}
+                          >
                             <div>
-                              <p className="text-xs text-[#718096]">
+                              <p
+                                className="text-xs"
+                                style={{ color: "var(--muted)" }}
+                              >
                                 Price per kg
                               </p>
 
-                              <p className="mt-1 text-2xl font-bold text-[#203B59]">
+                              <p
+                                className="mt-1 text-2xl font-bold"
+                                style={{ color: "var(--foreground)" }}
+                              >
                                 ৳{batch.pricePerKg}
                               </p>
                             </div>
 
                             <Link
                               href={`/batches/${batch._id}`}
-                              className="flex items-center gap-2 rounded-xl bg-[#203B59] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#3E7C8A]"
+                              className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:opacity-85"
+                              style={{ backgroundColor: "var(--secondary)" }}
                             >
                               View Harvest
                               <ArrowRight size={16} />
@@ -517,12 +653,18 @@ function BatchesContent() {
                   })}
                 </div>
 
+                {/* Pagination */}
                 {totalPages > 1 && (
                   <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
                     <button
                       onClick={() => goToPage(currentPage - 1)}
                       disabled={currentPage <= 1}
-                      className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex items-center gap-1 rounded-xl border px-4 py-2.5 text-sm font-semibold transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{
+                        backgroundColor: "var(--surface)",
+                        borderColor: "var(--border)",
+                        color: "var(--foreground)",
+                      }}
                     >
                       <ChevronLeft size={17} />
                       Previous
@@ -538,11 +680,20 @@ function BatchesContent() {
                         aria-current={
                           currentPage === page ? "page" : undefined
                         }
-                        className={`h-10 w-10 rounded-xl text-sm font-bold transition ${
+                        className="h-10 w-10 rounded-xl border text-sm font-bold transition"
+                        style={
                           currentPage === page
-                            ? "bg-[#203B59] text-white"
-                            : "border border-[#DCE5E8] bg-white text-[#536477] hover:bg-[#E5EFF2]"
-                        }`}
+                            ? {
+                                backgroundColor: "var(--secondary)",
+                                borderColor: "var(--secondary)",
+                                color: "#FFFFFF",
+                              }
+                            : {
+                                backgroundColor: "var(--surface)",
+                                borderColor: "var(--border)",
+                                color: "var(--foreground)",
+                              }
+                        }
                       >
                         {page}
                       </button>
@@ -551,7 +702,12 @@ function BatchesContent() {
                     <button
                       onClick={() => goToPage(currentPage + 1)}
                       disabled={currentPage >= totalPages}
-                      className="flex items-center gap-1 rounded-xl border border-[#DCE5E8] bg-white px-4 py-2.5 text-sm font-semibold text-[#203B59] transition hover:bg-[#E5EFF2] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex items-center gap-1 rounded-xl border px-4 py-2.5 text-sm font-semibold transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{
+                        backgroundColor: "var(--surface)",
+                        borderColor: "var(--border)",
+                        color: "var(--foreground)",
+                      }}
                     >
                       Next
                       <ChevronRight size={17} />
@@ -559,7 +715,10 @@ function BatchesContent() {
                   </div>
                 )}
 
-                <p className="mt-4 text-center text-xs text-[#718096]">
+                <p
+                  className="mt-4 text-center text-xs"
+                  style={{ color: "var(--muted)" }}
+                >
                   Showing {startItem}–{endItem} of {total} harvests
                   {" · "}Page {currentPage} of {Math.max(totalPages, 1)}
                 </p>
@@ -577,10 +736,14 @@ export default function BatchesPage() {
     <Suspense
       fallback={
         <PublicLayout>
-          <div className="flex min-h-screen items-center justify-center bg-[#F3F6F5]">
+          <div
+            className="flex min-h-screen items-center justify-center"
+            style={{ backgroundColor: "var(--background)" }}
+          >
             <Loader2
               size={34}
-              className="animate-spin text-[#3E7C8A]"
+              className="animate-spin"
+              style={{ color: "var(--secondary)" }}
             />
           </div>
         </PublicLayout>

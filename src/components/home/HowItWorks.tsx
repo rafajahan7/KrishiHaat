@@ -45,7 +45,8 @@ export default function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="section-padding overflow-hidden bg-[#F3F6F5]"
+      className="section-padding overflow-hidden"
+      style={{ backgroundColor: "var(--background)" }}
     >
       <div className="container">
         <motion.div
@@ -55,15 +56,24 @@ export default function HowItWorks() {
           transition={{ duration: 0.6 }}
           className="mx-auto mb-16 max-w-2xl text-center"
         >
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#3E7C8A]">
+          <span
+            className="text-xs font-bold uppercase tracking-[0.18em]"
+            style={{ color: "var(--secondary)" }}
+          >
             Simple from start to finish
           </span>
 
-          <h2 className="section-heading mt-3">
+          <h2
+            className="section-heading mt-3"
+            style={{ color: "var(--foreground)" }}
+          >
             From Farm to Home in Four Steps
           </h2>
 
-          <p className="section-description mt-4">
+          <p
+            className="section-description mt-4"
+            style={{ color: "var(--muted)" }}
+          >
             Getting fresh seasonal produce shouldn't be complicated. Here's
             how KrishiHaat connects you directly with the people who grow it.
           </p>
@@ -80,28 +90,54 @@ export default function HowItWorks() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, delay: index * 0.12 }}
-                className="relative flex h-full flex-col rounded-2xl border border-[#DFE7E9] bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="relative flex h-full flex-col rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold tracking-widest text-[#D3DEE2]">
+                  <span
+                    className="text-sm font-bold tracking-widest"
+                    style={{ color: "var(--muted)" }}
+                  >
                     {step.number}
                   </span>
 
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5EFF2] text-[#3E7C8A]">
+                  <span
+                    className="flex h-14 w-14 items-center justify-center rounded-2xl"
+                    style={{
+                      backgroundColor: "var(--surface-blue)",
+                      color: "var(--secondary)",
+                    }}
+                  >
                     <Icon size={25} strokeWidth={1.8} />
                   </span>
                 </div>
 
-                <h3 className="mt-7 text-xl font-bold text-[#203B59]">
+                <h3
+                  className="mt-7 text-xl font-bold"
+                  style={{ color: "var(--foreground)" }}
+                >
                   {step.title}
                 </h3>
 
-                <p className="mt-3 flex-1 text-sm leading-7 text-[#718096]">
+                <p
+                  className="mt-3 flex-1 text-sm leading-7"
+                  style={{ color: "var(--muted)" }}
+                >
                   {step.description}
                 </p>
 
                 {index !== steps.length - 1 && (
-                  <div className="absolute -right-4 top-12 z-10 hidden h-8 w-8 items-center justify-center rounded-full border border-[#DFE7E9] bg-white text-[#3E7C8A] lg:flex">
+                  <div
+                    className="absolute -right-4 top-12 z-10 hidden h-8 w-8 items-center justify-center rounded-full border lg:flex"
+                    style={{
+                      backgroundColor: "var(--surface)",
+                      borderColor: "var(--border)",
+                      color: "var(--secondary)",
+                    }}
+                  >
                     <ArrowRight size={15} />
                   </div>
                 )}
